@@ -2165,34 +2165,34 @@ for (const L of LESSONS) { const m = MORE[L.id]; if (m) { L.words.push(...m.word
 /* 도시 28곳: 단원 순서대로 보드를 한 바퀴. 뒤로 갈수록 비싸요.
    1과·8과는 2곳, 나머지 단원은 3곳이 한 세트(같은 색) */
 const CITIES = [
-  {id:'taipei',     name:'Taipei',       ko:'타이베이',   icon:'🧋', lesson:'L1',  price:60},
-  {id:'kualalumpur',name:'Kuala Lumpur', ko:'쿠알라룸푸르',icon:'🌴', lesson:'L1',  price:70},
-  {id:'bangkok',    name:'Bangkok',      ko:'방콕',       icon:'🛺', lesson:'L2',  price:90},
-  {id:'beijing',    name:'Beijing',      ko:'베이징',     icon:'🐼', lesson:'L2',  price:100},
-  {id:'tokyo',      name:'Tokyo',        ko:'도쿄',       icon:'🗻', lesson:'L2',  price:110},
-  {id:'singapore',  name:'Singapore',    ko:'싱가포르',   icon:'🦁', lesson:'L3',  price:120},
-  {id:'dubai',      name:'Dubai',        ko:'두바이',     icon:'🏙️', lesson:'L3',  price:130},
-  {id:'sydney',     name:'Sydney',       ko:'시드니',     icon:'🦘', lesson:'L3',  price:140},
-  {id:'cairo',      name:'Cairo',        ko:'카이로',     icon:'🐪', lesson:'L4',  price:150},
-  {id:'istanbul',   name:'Istanbul',     ko:'이스탄불',   icon:'🕌', lesson:'L4',  price:160},
-  {id:'athens',     name:'Athens',       ko:'아테네',     icon:'🏺', lesson:'L4',  price:170},
-  {id:'rome',       name:'Rome',         ko:'로마',       icon:'🏛️', lesson:'L5',  price:190},
-  {id:'pisa',       name:'Pisa',         ko:'피사',       icon:'🍕', lesson:'L5',  price:200},
-  {id:'berlin',     name:'Berlin',       ko:'베를린',     icon:'🥨', lesson:'L5',  price:210},
-  {id:'madrid',     name:'Madrid',       ko:'마드리드',   icon:'💃', lesson:'L6',  price:230},
-  {id:'amsterdam',  name:'Amsterdam',    ko:'암스테르담', icon:'🌷', lesson:'L6',  price:240},
-  {id:'moscow',     name:'Moscow',       ko:'모스크바',   icon:'🪆', lesson:'L6',  price:250},
-  {id:'london',     name:'London',       ko:'런던',       icon:'💂', lesson:'L7',  price:260},
-  {id:'paris',      name:'Paris',        ko:'파리',       icon:'🗼', lesson:'L7',  price:270},
-  {id:'toronto',    name:'Toronto',      ko:'토론토',     icon:'🍁', lesson:'L7',  price:280},
-  {id:'mexico',     name:'Mexico City',  ko:'멕시코시티', icon:'🌮', lesson:'L8',  price:300},
-  {id:'rio',        name:'Rio',          ko:'리우',       icon:'🦜', lesson:'L8',  price:310},
-  {id:'la',         name:'LA',           ko:'LA',         icon:'🎬', lesson:'L9',  price:320},
-  {id:'hawaii',     name:'Hawaii',       ko:'하와이',     icon:'🌺', lesson:'L9',  price:330},
-  {id:'newyork',    name:'New York',     ko:'뉴욕',       icon:'🗽', lesson:'L9',  price:350},
-  {id:'busan',      name:'Busan',        ko:'부산',       icon:'🌉', lesson:'L10', price:360},
-  {id:'jeju',       name:'Jeju',         ko:'제주',       icon:'🍊', lesson:'L10', price:380},
-  {id:'seoul',      name:'Seoul',        ko:'서울',       icon:'🏯', lesson:'L10', price:400},
+  {id:'taipei',     name:'Taipei',       ko:'타이베이',   icon:'🧋', lesson:'L1',  price:20},
+  {id:'kualalumpur',name:'Kuala Lumpur', ko:'쿠알라룸푸르',icon:'🌴', lesson:'L1',  price:30},
+  {id:'bangkok',    name:'Bangkok',      ko:'방콕',       icon:'🛺', lesson:'L2',  price:30},
+  {id:'beijing',    name:'Beijing',      ko:'베이징',     icon:'🐼', lesson:'L2',  price:40},
+  {id:'tokyo',      name:'Tokyo',        ko:'도쿄',       icon:'🗻', lesson:'L2',  price:40},
+  {id:'singapore',  name:'Singapore',    ko:'싱가포르',   icon:'🦁', lesson:'L3',  price:40},
+  {id:'dubai',      name:'Dubai',        ko:'두바이',     icon:'🏙️', lesson:'L3',  price:50},
+  {id:'sydney',     name:'Sydney',       ko:'시드니',     icon:'🦘', lesson:'L3',  price:50},
+  {id:'cairo',      name:'Cairo',        ko:'카이로',     icon:'🐪', lesson:'L4',  price:60},
+  {id:'istanbul',   name:'Istanbul',     ko:'이스탄불',   icon:'🕌', lesson:'L4',  price:60},
+  {id:'athens',     name:'Athens',       ko:'아테네',     icon:'🏺', lesson:'L4',  price:60},
+  {id:'rome',       name:'Rome',         ko:'로마',       icon:'🏛️', lesson:'L5',  price:70},
+  {id:'pisa',       name:'Pisa',         ko:'피사',       icon:'🍕', lesson:'L5',  price:70},
+  {id:'berlin',     name:'Berlin',       ko:'베를린',     icon:'🥨', lesson:'L5',  price:70},
+  {id:'madrid',     name:'Madrid',       ko:'마드리드',   icon:'💃', lesson:'L6',  price:80},
+  {id:'amsterdam',  name:'Amsterdam',    ko:'암스테르담', icon:'🌷', lesson:'L6',  price:80},
+  {id:'moscow',     name:'Moscow',       ko:'모스크바',   icon:'🪆', lesson:'L6',  price:90},
+  {id:'london',     name:'London',       ko:'런던',       icon:'💂', lesson:'L7',  price:90},
+  {id:'paris',      name:'Paris',        ko:'파리',       icon:'🗼', lesson:'L7',  price:100},
+  {id:'toronto',    name:'Toronto',      ko:'토론토',     icon:'🍁', lesson:'L7',  price:100},
+  {id:'mexico',     name:'Mexico City',  ko:'멕시코시티', icon:'🌮', lesson:'L8',  price:110},
+  {id:'rio',        name:'Rio',          ko:'리우',       icon:'🦜', lesson:'L8',  price:110},
+  {id:'la',         name:'LA',           ko:'LA',         icon:'🎬', lesson:'L9',  price:120},
+  {id:'hawaii',     name:'Hawaii',       ko:'하와이',     icon:'🌺', lesson:'L9',  price:120},
+  {id:'newyork',    name:'New York',     ko:'뉴욕',       icon:'🗽', lesson:'L9',  price:140},
+  {id:'busan',      name:'Busan',        ko:'부산',       icon:'🌉', lesson:'L10', price:160},
+  {id:'jeju',       name:'Jeju',         ko:'제주',       icon:'🍊', lesson:'L10', price:180},
+  {id:'seoul',      name:'Seoul',        ko:'서울',       icon:'🏯', lesson:'L10', price:240},
 ];
 
 /* 보드 40칸: 정사각형 판, 모서리 4칸 + 한 변에 9칸 (모두의마블과 같은 크기).
@@ -2239,25 +2239,27 @@ const SPECIAL_INFO = {
 
 /* 건물 단계: 땅 → 별장 → 빌딩 → 호텔 → 랜드마크 */
 const BUILD = [
-  {ko:'땅',       en:'land',       e:'🚩', cost:1.0, toll:1.0},
-  {ko:'별장',     en:'a villa',    e:'🏡', cost:0.5, toll:2.6},
-  {ko:'빌딩',     en:'a building', e:'🏢', cost:1.0, toll:5.0},
-  {ko:'호텔',     en:'a hotel',    e:'🏨', cost:1.5, toll:8.0},
-  {ko:'랜드마크', en:'a landmark', e:'🏰', cost:2.0, toll:11.0},
+  // 원작 부루마불 비율: 땅값은 출발 자금의 2~20%, 빈 땅 통행료(대지료)는 땅값의 1할,
+  // 건물을 올리면 통행료 ≈ 그 땅에 들인 돈(땅값+건물값) — 도쿄 빌딩 90만·호텔 120만, 서울 200만(출발 자금의 2/3)
+  {ko:'땅',       en:'land',       e:'🚩', cost:1.0, toll:0.1},
+  {ko:'별장',     en:'a villa',    e:'🏡', cost:0.5, toll:0.6},
+  {ko:'빌딩',     en:'a building', e:'🏢', cost:0.8, toll:2.4},
+  {ko:'호텔',     en:'a hotel',    e:'🏨', cost:1.2, toll:3.8},
+  {ko:'랜드마크', en:'a landmark', e:'🏰', cost:1.6, toll:5.2},
 ];
 
 /* 황금열쇠 */
 const GOLDEN_KEYS = [
-  {ko:'복권 당첨! +200', en:'I won the lottery!', e:'💰', fx:{type:'money', v:200}},
-  {ko:'노벨평화상! +300', en:'I won a big prize!', e:'🏆', fx:{type:'money', v:300}},
-  {ko:'자동차 경주 우승! +100', en:'I won the race!', e:'🏎️', fx:{type:'money', v:100}},
-  {ko:'장학금 +100', en:'Good job!', e:'🎓', fx:{type:'money', v:100}},
-  {ko:'연금 +50', en:'Here you are.', e:'🪙', fx:{type:'money', v:50}},
-  {ko:'해외 유학 -100', en:'I study abroad.', e:'📚', fx:{type:'fine', v:100}},
-  {ko:'병원비 -50', en:'I have a cold.', e:'🏥', fx:{type:'fine', v:50}},
-  {ko:'과속 벌금 -50', en:'Slow down!', e:'🚓', fx:{type:'fine', v:50}},
-  {ko:'방범비!', en:'Keep it safe.', e:'🔒', fx:{type:'tax', v:[0, 10, 30, 50, 50]}},
-  {ko:'건물 수리비!', en:'Fix my house.', e:'🔧', fx:{type:'tax', v:[0, 30, 60, 100, 100]}},
+  {ko:'복권 당첨! +100', en:'I won the lottery!', e:'💰', fx:{type:'money', v:100}},
+  {ko:'노벨평화상! +150', en:'I won a big prize!', e:'🏆', fx:{type:'money', v:150}},
+  {ko:'자동차 경주 우승! +60', en:'I won the race!', e:'🏎️', fx:{type:'money', v:60}},
+  {ko:'장학금 +60', en:'Good job!', e:'🎓', fx:{type:'money', v:60}},
+  {ko:'연금 +30', en:'Here you are.', e:'🪙', fx:{type:'money', v:30}},
+  {ko:'해외 유학 -40', en:'I study abroad.', e:'📚', fx:{type:'fine', v:40}},
+  {ko:'병원비 -20', en:'I have a cold.', e:'🏥', fx:{type:'fine', v:20}},
+  {ko:'과속 벌금 -20', en:'Slow down!', e:'🚓', fx:{type:'fine', v:20}},
+  {ko:'방범비!', en:'Keep it safe.', e:'🔒', fx:{type:'tax', v:[0, 4, 12, 20, 20]}},
+  {ko:'건물 수리비!', en:'Fix my house.', e:'🔧', fx:{type:'tax', v:[0, 12, 24, 40, 40]}},
   {ko:'무인도 탈출권!', en:'I can escape!', e:'📻', fx:{type:'item', v:'escape'}},
   {ko:'우대권! 통행료 1번 공짜', en:'Free pass!', e:'🎫', fx:{type:'item', v:'shield'}},
   {ko:'이사! 뒤로 2칸', en:'Go back two spaces.', e:'🔙', fx:{type:'move', v:-2}},
@@ -2274,14 +2276,14 @@ const GOLDEN_KEYS = [
 
 /* 럭키 룰렛 칸 */
 const SPIN_SLOTS = [
-  {ko:'+100', en:'Lucky!', v:100, c:'#fce357'},
+  {ko:'+50', en:'Lucky!', v:50, c:'#fce357'},
   {ko:'꽝!', en:'Oops!', v:0, c:'#caa0e1'},
-  {ko:'+300', en:'Great!', v:300, c:'#77c5f5'},
+  {ko:'+150', en:'Great!', v:150, c:'#77c5f5'},
   {ko:'우대권', en:'Free pass!', item:'shield', c:'#93efbf'},
-  {ko:'+500', en:'Wow!', v:500, c:'#f98fb7'},
+  {ko:'+250', en:'Wow!', v:250, c:'#f98fb7'},
   {ko:'꽝!', en:'Oops!', v:0, c:'#d2b7eb'},
   {ko:'기금!', en:'Fund!', fund:true, c:'#fd9e41'},
-  {ko:'+200', en:'Nice!', v:200, c:'#a762cb'},
+  {ko:'+100', en:'Nice!', v:100, c:'#a762cb'},
 ];
 
 /* 영어 리액션 버튼 */
@@ -2302,12 +2304,12 @@ const BOT_NAMES = ['로보','삐삐','뚜뚜','콩콩'];
 
 const RULES = {
   startCash: 1200,      // 12억 원 (빠듯해야 아슬아슬)
-  salary: 150,
-  landOnStartBonus: 150,
-  donation: 150,
+  salary: 100,          // 원작 월급 20만원(처음 돈의 약 7%) → 수업 시간이 짧아 조금 넉넉하게
+  landOnStartBonus: 100,
+  donation: 60,
   othersCorrectReward: 20,   // 남의 문제 맞히기 보상은 작게 (땅이 있어야 이김)
-  speedWinReward: 150,
-  speedCorrectReward: 40,
+  speedWinReward: 80,
+  speedCorrectReward: 20,
   tollCorrectDiscount: 0.5,
   takeoverRate: 1.5,
   sellRate: 0.65,       // 돈이 모자라 땅을 팔 때 들인 돈의 65%를 받음
@@ -2320,7 +2322,7 @@ const RULES = {
   maxIslandTurns: 2,
   maxDoubles: 3,        // 더블 3번 연속이면 무인도
   rescueCash: 300,      // 처음 파산할 뻔하면 한 번은 구조 지원금으로 다시 시작 (일찍 탈락해서 구경만 하지 않게)
-  tollCap: 2,           // 통행료 한 번은 처음 가진 돈의 2배까지만
+  tollCap: 0.8,         // 통행료 한 번은 출발 자금의 80%까지만 (원작에서 가장 비싼 서울 200만원 ≈ 처음 돈의 2/3)
   lobbyAliveMs: 20000,  // 방장 신호가 이만큼 끊기면 방 목록에서 숨김
 };
 
@@ -3084,7 +3086,7 @@ function tollOf(S, i){
   const o = S.owners['t' + i]; if (!o) return 0;
   let v = cityAt(i).price * BUILD[o.level].toll * Math.pow(2, o.fest || 0);
   if (hasSet(S, i, o.pid)) v *= 2;
-  return r10(Math.min(v, RULES.startCash * RULES.tollCap));
+  return Math.max(10, r10(Math.min(v, RULES.startCash * RULES.tollCap)));
 }
 function assetOf(S, p){
   let v = p.cash;
