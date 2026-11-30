@@ -1524,6 +1524,38 @@ html.has-kwin .art .opt.wrong::after{opacity:1; background:rgba(255,90,90,.32); 
 .token.turn:not(.walking) .tk-body .spr{animation:idleHop .5s steps(2) infinite}
 .token.stuck .tk-body .spr{filter:drop-shadow(1px 0 0 #2a1a12) drop-shadow(-1px 0 0 #2a1a12) saturate(.55) brightness(.92); animation:stuckSway 1.6s steps(2) infinite}
 
+/* 주사위 단추: '내 차례' 아치 없이 단추만 판 한가운데 */
+.rollx{padding-top:0}
+.center-col > .stage.bare{margin-top:0}
+.rx-note{margin-top:10px; text-align:center; font-family:'Galmuri11', sans-serif; font-size:22px; line-height:1.3; color:#ffe45c; white-space:nowrap;
+  text-shadow:2px 0 0 #2a1a12, -2px 0 0 #2a1a12, 0 2px 0 #2a1a12, 0 -2px 0 #2a1a12, 2px 2px 0 #2a1a12, -2px 2px 0 #2a1a12, 2px -2px 0 #2a1a12, -2px -2px 0 #2a1a12}
+.rx-note small{display:block; font-size:22px; color:#fff}
+
+/* 대화 문제 말풍선도 픽셀랩 입력칸 틀로 */
+html.has-kwin .chat .msg{background:none; box-shadow:none; border-style:solid; border-width:16px; border-image:var(--k-field) 8 fill / 16px stretch; image-rendering:pixelated;
+  padding:0 6px; font-family:'Galmuri11', sans-serif; font-weight:400; font-size:22px; line-height:1.3}
+html.has-kwin .chat .line.b .msg{background:none}
+html.has-kwin .chat .msg small{font-size:11px; line-height:1.4}
+html.has-kwin .chat{align-items:center}
+html.has-kwin .art .qin{scrollbar-width:none}
+html.has-kwin .art .qin::-webkit-scrollbar{display:none}
+/* 낮은 화면(크롬북): 문제·정답 창이 화면 안에 다 들어가게 촘촘히 */
+@media (max-height:760px){
+  html.has-kwin .verdict{font-size:33px; line-height:1.1}
+  html.has-kwin .full{display:none}
+  html.has-kwin .art .opts.list .opt{padding-top:0; padding-bottom:0; min-height:0; line-height:1.3}
+  html.has-kwin .art .opts{gap:6px}
+  html.has-kwin .qbox .qin > *{margin-top:0}
+  html.has-kwin .qbox{gap:4px}
+  html.has-kwin .chat .who img{height:44px; width:auto}
+  html.has-kwin .qmeaning{font-size:22px} html.has-kwin .qword{font-size:33px}
+}
+/* 결정 창이 떠 있는 동안엔 위쪽 시간·라운드 상자를 잠깐 숨겨서 창 제목을 가리지 않게 */
+.center-col:has(> .stage:not(.bare):not(.hidden)) > .hud{opacity:0; pointer-events:none}
+.center-col > .stage:not(.bare){margin-top:0}
+@media (max-height:780px){ .center-col > .stage:not(.bare){margin-top:0} }
+.center-col:has(> .stage .kwheel) > .hud{opacity:0; pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -1757,16 +1789,27 @@ html.has-kwin .art .opt.wrong::after{opacity:1; background:rgba(255,90,90,.32); 
    won(n)  → "1억 2천만원"   (돈 카드·알림)
    wonS(n) → "1.2억" / "6천만" (좁은 이름표·표) */
 function manText(man){ return man % 1000 === 0 ? (man / 1000) + '천만' : man.toLocaleString('en-US') + '만'; }
+/* 게임 안 돈은 판돈에 맞춰 보여 줘요: 처음 가진 돈(RULES.startCash) = 판돈.
+   판돈 200만원 → 200만원으로 시작하고 땅값·통행료·월급도 같은 비율로 작아져요. 판돈이 없으면 가장 작은 판돈(기본 100만원) 기준. */
+let MONEY_K = 1;
+function setMoneyStake(stakeMan, fallbackMan){
+  const base = stakeMan > 0 ? stakeMan : (fallbackMan > 0 ? fallbackMan : 100);
+  MONEY_K = base / (RULES.startCash * 100);
+}
+function manOf(n){ return (Number(n) || 0) * 100 * MONEY_K; }          // 게임 돈 → 만원 (소수 가능)
+function manStr(a){                                                    // a ≥ 0 만원
+  if (a >= 10000) { const eok = Math.floor(a / 10000), rest = Math.round(a % 10000); return eok.toLocaleString('en-US') + '억' + (rest ? ' ' + manText(rest) : ''); }
+  if (a >= 0.95) return manText(Math.round(a));
+  if (a > 0) return Math.max(1, Math.round(a * 10)) + '천';
+  return '0';
+}
 function won(n){
-  n = Math.round(Number(n) || 0); const neg = n < 0; n = Math.abs(n);
-  const man = n * 100, eok = Math.floor(man / 10000), rest = man % 10000;
-  const t = eok ? eok.toLocaleString('en-US') + '억' + (rest ? ' ' + manText(rest) : '') : (rest ? manText(rest) : '0');
-  return (neg ? '-' : '') + t + '원';
+  const man = manOf(n), neg = man < 0;
+  return (neg ? '-' : '') + manStr(Math.abs(man)) + '원';
 }
 function wonS(n){
-  n = Math.round(Number(n) || 0); const neg = n < 0; n = Math.abs(n);
-  const man = n * 100;
-  const t = man >= 10000 ? (Math.round(man / 1000) / 10).toLocaleString('en-US') + '억' : (man ? manText(man) : '0');
+  const man = manOf(n), neg = man < 0, a = Math.abs(man);
+  const t = a >= 10000 ? (Math.round(a / 1000) / 10).toLocaleString('en-US') + '억' : manStr(a);
   return (neg ? '-' : '') + t;
 }
 
@@ -2143,14 +2186,14 @@ const RULES = {
   lobbyAliveMs: 20000,  // 방장 신호가 이만큼 끊기면 방 목록에서 숨김
 };
 
-/* 황금열쇠·룰렛 글씨의 돈을 원화로 */
+/* 황금열쇠·룰렛 글씨의 돈을 원화로 (판돈 배율이 바뀌면 글씨도 따라 바뀌게 그때그때 만듦) */
 for (const k of GOLDEN_KEYS) {
-  const v = k.fx.v;
-  if (k.fx.type === 'money') k.ko = k.ko.replace(/\s*\+\d+$/, '') + ' +' + won(v);
-  if (k.fx.type === 'fine') k.ko = k.ko.replace(/\s*-\d+$/, '') + ' -' + won(v);
-  if (k.fx.type === 'tax') k.ko += ` 별장 ${wonS(v[1])}·빌딩 ${wonS(v[2])}·호텔 ${wonS(v[3])}씩`;
+  const v = k.fx.v, t = k.fx.type, base = k.ko.replace(/\s*[+-]\d+$/, '');
+  if (t === 'money') Object.defineProperty(k, 'ko', {get: () => base + ' +' + won(v), enumerable: true});
+  if (t === 'fine') Object.defineProperty(k, 'ko', {get: () => base + ' -' + won(v), enumerable: true});
+  if (t === 'tax') Object.defineProperty(k, 'ko', {get: () => base + ` 별장 ${wonS(v[1])}·빌딩 ${wonS(v[2])}·호텔 ${wonS(v[3])}씩`, enumerable: true});
 }
-for (const sl of SPIN_SLOTS) if (sl.v) sl.ko = '+' + wonS(sl.v);
+for (const sl of SPIN_SLOTS) if (sl.v) { const v = sl.v; Object.defineProperty(sl, 'ko', {get: () => '+' + wonS(v), enumerable: true}); }
 
 /* 그림 자료 (Gemini 생성 → 자동 잘라내기). pack.py로 만듦 */
 const ASSETS = {
@@ -2941,7 +2984,7 @@ function newRoomState(code, me, now){
 class Engine {
   constructor(app){ this.app = app; this.S = null; this.timer = null; }
   get now(){ return this.app.db.now(); }
-  start(S){ this.S = normalizeState(DBUtil.clean(S)); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 200); }
+  start(S){ this.S = normalizeState(DBUtil.clean(S)); setMoneyStake((this.S.settings || {}).stake || 0, typeof App !== 'undefined' && App.minStake ? App.minStake() : 0); clearInterval(this.timer); this.timer = setInterval(() => this.tick(), 200); }
   stop(){ clearInterval(this.timer); this.timer = null; this.S = null; }
   commit(){ this.S.rev = (this.S.rev || 0) + 1; this.app.publishState(this.S); }
   P(pid){ return this.S.players.find(p => p.id === pid); }
@@ -3141,7 +3184,7 @@ class Engine {
   }
   paySalary(p){
     p.cash += RULES.salary; p.laps = (p.laps || 0) + 1;
-    this.say(`월급 받았다! +${RULES.salary}`, "Here's your salary!", {pid: p.id});
+    this.say(`월급 받았다! +${fmt(RULES.salary)}`, "Here's your salary!", {pid: p.id});
   }
   /* 앞으로 target 칸까지 (출발점을 지나면 월급). 너무 멀면 걷지 않고 날아감 */
   moveTo(p, target){
@@ -3161,7 +3204,7 @@ class Engine {
     const S = this.S, p = this.cur(), i = p.pos, t = BOARD[i];
     switch (t.t) {
       case 'start': p.cash += RULES.landOnStartBonus;
-        return this.info('🏁', `출발점 딱 도착! 보너스 +${RULES.landOnStartBonus}`, 'Bonus!', 'end');
+        return this.info('🏁', `출발점 딱 도착! 보너스 +${fmt(RULES.landOnStartBonus)}`, 'Bonus!', 'end');
       case 'island': p.island = RULES.maxIslandTurns; this.fx('island', '🏝️ 무인도!', `${RULES.maxIslandTurns}번 쉬어요 · 더블이면 탈출`, p.id);
         return this.info('🏝️', `무인도! ${RULES.maxIslandTurns}번 쉬어요 (더블이면 탈출)`, "Help! I'm on SOS Island!", 'end', 2600);
       case 'donate': { const a = this.charge(p, RULES.donation); S.fund += a;
@@ -3270,7 +3313,7 @@ class Engine {
     const ok = !!(ph.answers[ctx.pid] && ph.answers[ctx.pid].ok);
     if (ctx.kind === 'speed') {
       const w = this.P(Object.keys(ph.rewards || {}).find(id => ph.rewards[id] === RULES.speedWinReward));
-      return w ? this.info('⚡', `${w.name} 1등! +${RULES.speedWinReward}`, 'You are so fast!', 'end') : this.info('⚡', '아무도 못 맞혔어요!', 'Oops!', 'end');
+      return w ? this.info('⚡', `${w.name} 1등! +${fmt(RULES.speedWinReward)}`, 'You are so fast!', 'end') : this.info('⚡', '아무도 못 맞혔어요!', 'Oops!', 'end');
     }
     if (ctx.kind === 'island') {
       if (ok) { p.island = 0; S.dbl = null; return this.info('🛶', '탈출 성공! 주사위를 굴려요!', "I'm free!", 'turn'); }
@@ -3414,7 +3457,7 @@ class Engine {
       case 'move': return this.moveBy(p, fx.v);
       case 'lap': {
         this.paySalary(p); const f = S.fund; p.cash += f; S.fund = 0;
-        this.fx('start', '🌏 세계일주!', `월급 +${RULES.salary}` + (f ? ` · 기금 +${fmt(f)}` : ''), p.id);
+        this.fx('start', '🌏 세계일주!', `월급 +${fmt(RULES.salary)}` + (f ? ` · 기금 +${fmt(f)}` : ''), p.id);
         return this.endTurn();
       }
       case 'goto':
@@ -4215,8 +4258,8 @@ const App = {
       let tn = '';
       if (!corner) {
         const name = t.t === 'city' ? CITY_BY_ID[t.c].ko : SPECIAL_TILES[t.t].ko, n = [...name].length;
-        const k = Math.min(.34, 1.3 / Math.max(n, 1));
-        const tp = t.t === 'city' ? 61 : 64;
+        const k = Math.min(.34, (t.t === 'city' ? 1.55 : 1.3) / Math.max(n, 1));
+        const tp = t.t === 'city' ? 50 : 64;   // 도시 이름은 칸 한가운데
         tn = `<div class="tn" style="${longY ? `left:50%;top:${tp}%` : `left:${tp}%;top:50%`};transform:translate(-50%,-50%) rotate(${longY ? -90 : 0}deg);font-size:${U(k)}">${esc(name)}</div>`;
       }
       if (t.t === 'city') { art = null; inner = ''; }
@@ -4366,8 +4409,7 @@ const App = {
       const corner = CORNERS.includes(i), ta = $('tile' + i).querySelector(corner ? '.tga' : '.ta');
       const a = ta ? mid(ta) : this.tc[i];
       const st = `left:${a.x}px;top:${a.y}px;z-index:${corner ? 4000 : Math.round(a.y)}`;
-      if (!corner) return '';
-      return `<div class="tag cnr" id="tag${i}" style="${st}"><b>${esc(SPECIAL_TILES[t.t].ko)}</b></div>`;
+      return '';   // 모서리(출발·무인도·축제·세계여행)는 그림만으로 충분해서 글씨 없음
     }).join('');
     // 칸 폭(화면에서 가로로 잰 칸 너비 ≈ 1.36u) 안에 들어가는 가장 큰 크기: 22px → 안 되면 줄임
     const maxW = u * 1.36;
@@ -4403,7 +4445,9 @@ const App = {
   },
 
   /* ---------- 게임 그리기 ---------- */
+  minStake(){ const st = ((this.cfg && this.cfg.stakes) || []).map(Number).filter(v => v > 0); return st.length ? Math.min(...st) : 100; },
   renderGame(S, prev){
+    setMoneyStake((S.settings || {}).stake || 0, this.minStake());
     this.show('scr-game');
     if (!this.tc || this.layoutDirty) { this.layoutDirty = !this.layoutBoard(); }
     const first = !prev || prev.status !== S.status || this.lastPhaseId === -1;
@@ -4799,11 +4843,11 @@ const App = {
           const isle = ph.island > 0;
           const atB = isle ? '더블이면 탈출!' : ph.again ? '한 번 더!' : '내 차례!', atS = isle ? `${ph.island}번 남았어요` : '';
           h = `<div class="rollx${ph.again || isle ? ' again' : ''}${local ? ' still' : ''}" id="rollX">
-              <div class="rx-arch"><img src="${ASSETS.roll_arch}" alt=""><span class="rx-at"><b>${atB}</b><small>${atS}</small></span></div>
               <button class="rx-btn" id="btnRoll" aria-label="주사위 굴리기"><span class="rx-glow"></span><img class="rx-ring" src="${ASSETS.roll_big}" alt="">
                 <span class="rx-glass"><i class="rx-shine"></i><span class="rx-dice"><i>${PX.die(5, 60)}</i><i>${PX.die(2, 60)}</i></span>
                   <span class="rx-txt">굴리기!</span></span></button>
               ${ph.until ? `<div class="rx-count"><img src="${ASSETS.roll_s1}" alt=""><span class="count" data-until="${ph.until}"></span></div>` : ''}
+              ${isle || ph.again ? `<div class="rx-note">${isle ? `더블이면 탈출! <small>${ph.island}번 남았어요</small>` : '더블! 한 번 더!'}</div>` : ''}
               ${isle && cur.items.escape > 0 ? `<button class="btn green esc-btn" id="btnEscape">📻 탈출권 쓰기 (${cur.items.escape})</button>` : ''}
             </div>
             ${cur.items.lucky ? `<button class="btn small green" id="btnLucky">🎲 행운 주사위 쓰기 (${cur.items.lucky})</button>` : ''}
@@ -5013,7 +5057,7 @@ const App = {
     return `<div class="who-row">` + S.players.map(p => {
       const a = ph.answers[p.id];
       const mark = reveal ? (a ? (a.ok ? '<b class="o">정답</b>' : '<b class="x">오답</b>') : '<b class="n">…</b>') : '';
-      const rw = reveal && ph.rewards && ph.rewards[p.id] ? `<span class="rw">+${ph.rewards[p.id]}</span>` : '';
+      const rw = reveal && ph.rewards && ph.rewards[p.id] ? `<span class="rw">+${wonS(ph.rewards[p.id])}</span>` : '';
       return `<div class="w ${a || reveal ? 'done' : ''}" style="--c:${p.color}" title="${esc(p.name)}">${PX.kid(p.avatar, 2)}${mark}${rw}</div>`;
     }).join('') + `</div>`;
   },
