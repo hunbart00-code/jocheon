@@ -1625,7 +1625,6 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 #scr-login.lg-up .lgs-logo{top:var(--lg-top, 2vh)}
 #scr-login .lgs-pos{top:var(--lg-pos-top, calc(2vh + min(32vw, 470px) / var(--logo-ar, 3.41) + 1.4vh))}
 #scr-login .lgs-panel{box-sizing:border-box}
-#scr-login .lgs-panel #loginBody{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center}
 
 /* 문제 내기 창: 칸 높이를 글자보다 넉넉히(위아래 안 잘리게), 창은 눌리지 않고 화면이 낮으면 통째로 줄여요 */
 .qsub-box{max-height:none; transform:scale(var(--qk, 1)); transform-origin:50% 50%; width:min(580px, 92vw)}
@@ -1652,6 +1651,20 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 /* 문제 내기: 아래 한 줄 */
 .qs-note{order:10; margin:0; font-size:22px; color:#1a7a3b; text-align:center}
 .qs-mine{order:11}
+
+/* 로그인: 로고·창이 단계마다 가운데로 부드럽게 */
+#scr-login .lgs-pos{transition:top .35s cubic-bezier(.3, 1.2, .5, 1)}
+#scr-login.lg-up .lgs-logo{transition:top .35s cubic-bezier(.3, 1.2, .5, 1), width .8s cubic-bezier(.3, 1.3, .5, 1), transform .8s cubic-bezier(.3, 1.3, .5, 1)}
+
+/* 보드 가운데 사자 말풍선: 사자 머리 높이, 꼬리는 사자 입 쪽으로 */
+.center-col > .narr{align-items:flex-start; gap:12px}
+.narr-lion img{height:76px}
+.narr .narr-txt, .art .narr .narr-txt{border-image:none; border:3px solid #1b1430; background:#fff; padding:6px 14px; margin:8px 0 0; filter:none;
+  box-shadow:0 3px 0 rgba(27, 20, 48, .28); border-radius:0; position:relative}
+.narr .narr-txt::before, .art .narr .narr-txt::before{display:block; content:''; position:absolute; left:-12px; top:50%; width:12px; height:14px; margin-top:-7px;
+  background:#1b1430; border:none; transform:none; clip-path:polygon(100% 0, 0 50%, 100% 100%)}
+.narr .narr-txt::after{content:''; position:absolute; left:-7px; top:50%; width:8px; height:8px; margin-top:-4px; background:#fff; clip-path:polygon(100% 0, 0 50%, 100% 100%)}
+.narr .narr-ko{font-size:22px; line-height:1.3; font-weight:400; white-space:nowrap}
 
 </style>
 </head>
@@ -5779,8 +5792,7 @@ Object.assign(App, {
     }
   },
   /* 화면이 낮으면 로그인 창을 통째로 줄여서 아래로 넘치지 않게 */
-  /* 로고 + 로그인 창을 한 덩어리로 보고 화면 정가운데에 둬요.
-     창 높이는 가장 긴 단계(비밀번호 숫자판) 기준으로 고정 → 단계가 바뀌어도 로고·창이 움직이지 않고, 안쪽 내용만 가운데 */
+  /* 로고 + 로그인 창을 한 덩어리로 보고 화면 정가운데에 둬요 (창 크기는 가장 긴 단계 기준으로 일정) */
   lgRefH(){
     const key = innerWidth + 'x' + innerHeight + ':' + document.documentElement.className;
     if (this._lgRefKey === key && this._lgRefH) return this._lgRefH;
@@ -5796,13 +5808,13 @@ Object.assign(App, {
   },
   fitLogin(){
     const pos = $('lgsPos'), scr = $('scr-login'); if (!pos || !this.onLogin()) return;
-    const pn = pos.querySelector('.lgs-panel'), ref = this.lgRefH();
-    if (pn && ref) pn.style.minHeight = ref + 'px';
+    const ref = this.lgRefH();
     pos.style.setProperty('--lgk', '1');
     const H = window.DESIGN_H || innerHeight, h = pos.offsetHeight, m = Math.max(10, Math.round(H * .025)), gap = 12;
     const ar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--logo-ar')) || 3.41;
     const logoH = Math.min(innerWidth * .32, 470) / ar;
-    const k = Math.max(.5, Math.min(1.15, (H - 2 * m - logoH - gap) / h));
+    // 크기는 가장 긴 단계 기준으로 늘 같게(창을 늘리지 않음), 자리는 지금 단계 높이로 정가운데
+    const k = Math.max(.5, Math.min(1.15, (H - 2 * m - logoH - gap) / Math.max(h, ref || h)));
     const top = Math.max(m, (H - (logoH + gap + h * k)) / 2);
     scr.style.setProperty('--lg-top', top.toFixed(1) + 'px');
     scr.style.setProperty('--lg-pos-top', (top + logoH + gap).toFixed(1) + 'px');
