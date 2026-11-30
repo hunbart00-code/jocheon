@@ -69,6 +69,8 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "584646233073",
   appId: "1:584646233073:web:d3a69ade0316f16c135250"
 };
+/* 데이터 이름: 같은 Firebase를 다른 반·다른 과목이 함께 쓸 때 이름만 다르게 하면 학생·문제·선생님 PIN이 따로따로예요 (영문·숫자) */
+const DATA_ROOT = 'bm';
 </script>
 <style>
 @font-face{font-family:'Galmuri11'; src:url('Galmuri11.woff2') format('woff2'); font-weight:400; font-display:swap}
@@ -1556,6 +1558,66 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 @media (max-height:780px){ .center-col > .stage:not(.bare){margin-top:0} }
 .center-col:has(> .stage .kwheel) > .hud{opacity:0; pointer-events:none}
 
+/* ===== 문제 내기 창 (금테 창 + 하늘색 띠 제목) ===== */
+.qsub-box{width:min(560px, 92vw); max-height:94vh; display:flex; flex-direction:column; gap:10px; box-sizing:border-box; position:relative;
+  border-style:solid; border-width:52px 26px 34px 24px; border-image:var(--k-win) 26 13 17 12 fill / 52px 26px 34px 24px round; image-rendering:pixelated;
+  padding:0 10px 4px; font-family:'Galmuri11', sans-serif; color:#3a2414; filter:drop-shadow(6px 8px 0 rgba(0,0,0,.4)); background:none; box-shadow:none}
+.qsub-box > .win-h{margin:-30px 0 0; height:28px}
+.qs-note{margin:0; font-size:22px; line-height:1.35; text-align:center; color:#7a4a10}
+.qs-row{display:flex; gap:10px; align-items:center; margin:0}
+.qs-row select{flex:1; min-width:0; height:44px; font:22px 'Galmuri11', sans-serif; color:#3a2414; padding:0 6px; border-style:solid; border-width:10px 12px; border-image:var(--k-field) 8 fill / 10px 12px stretch; background:none; image-rendering:pixelated}
+.qs-kind, .qs-oxpick{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.qs-kind{flex:0 0 220px}
+.qs-kind button, .qs-oxpick button{height:44px; font:22px 'Galmuri11', sans-serif; color:#8a6a48; background:none; border-style:solid; border-width:10px; border-image:var(--k-tab-off) 6 fill / 10px stretch; image-rendering:pixelated; cursor:pointer; padding:0}
+.qs-kind button.on, .qs-oxpick button.on{border-image-source:var(--k-tab-on); color:#3a2414}
+.qs-oxpick button{height:56px; font-size:33px}
+.qs-fields{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0}
+.qs-fields .wide{grid-column:1 / -1}
+.qs-fields input{min-width:0; height:48px; box-sizing:border-box; font:22px 'Galmuri11', sans-serif; color:#3a2414; padding:0 4px; background:none; outline:none;
+  border-style:solid; border-width:12px; border-image:var(--k-field) 8 fill / 12px stretch; image-rendering:pixelated}
+.qs-fields input::placeholder{color:#a8906a}
+.qs-btns{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.kbtn{position:relative; height:56px; font:22px 'Galmuri11', sans-serif; color:#fff; background:none; cursor:pointer; padding:0 0 4px; image-rendering:pixelated; border-style:solid;
+  text-shadow:2px 0 0 #1b1430, -2px 0 0 #1b1430, 0 2px 0 #1b1430, 0 -2px 0 #1b1430}
+.kbtn.ok{border-width:16px 20px 18px 48px; border-image:var(--k-ok) 8 10 9 24 fill / 16px 20px 18px 48px stretch; padding-right:28px}
+.kbtn.no{border-width:10px 12px 14px; border-image:var(--k-no) 5 6 7 6 fill / 10px 12px 14px 12px stretch}
+.kbtn:active{transform:translateY(3px)} .kbtn:hover{filter:brightness(1.06)}
+.qs-mine{max-height:140px; overflow-y:auto; margin:0}
+.qs-item{display:flex; justify-content:space-between; gap:8px; font-size:22px; padding:4px 6px; border-bottom:2px dashed #d8c29a}
+.qs-item span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qs-item b{font-weight:400; white-space:nowrap}
+/* 문제 글 (4지선다·O/X) */
+.qtext{font-family:'Galmuri11', sans-serif; font-size:33px; line-height:1.35; text-align:center; max-width:100%; word-break:keep-all; overflow-wrap:anywhere}
+.qrow.qz{flex-wrap:nowrap}
+@media (max-height:760px){ .qtext{font-size:22px} }
+.qs-row{flex-wrap:wrap}
+.qs-row select{flex:1 1 100%}
+.qs-kind{flex:1 1 100%}
+/* 대기실: 크롬북(세로 657px 안팎)에서도 아래 버튼까지 한 화면에 */
+@media (max-height:760px){
+  #scr-room .room{gap:4px}
+  #scr-room .slot{min-height:100px; padding:4px 6px}
+  #scr-room .host-ctrl{gap:6px}
+  #scr-room .wait-msg:empty{display:none}
+}
+/* 선생님 검토: 칸이 넘치지 않게 (보기 4개는 4칸 균등) */
+.t-rev-f{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:6px}
+.t-rev-f:has(> input.sm){grid-template-columns:minmax(0, 1fr) 70px; grid-auto-flow:row}
+.t-rev-f input{min-width:0; width:100%; box-sizing:border-box}
+.t-rev-f input.sm{width:70px}
+.t-rev-f input[title="정답"]{border-color:#1a8a3e; background:#eaffea}
+/* 선생님 설정: 이름 칸 고정 폭, 글자 안 쪼개지게 */
+.t-set{max-width:640px}
+.t-set label{display:grid; grid-template-columns:170px minmax(0, 1fr) auto; gap:10px; align-items:center; white-space:nowrap; font-size:16px}
+.t-set label > span{white-space:nowrap}
+.t-set label > em{font-style:normal; font-weight:700; white-space:nowrap}
+.t-set label input{min-width:0; width:100%; box-sizing:border-box; flex:none}
+.t-set label.t-two{grid-template-columns:170px minmax(0, 1fr) auto minmax(0, 1fr) auto}
+.t-pw label{grid-template-columns:170px minmax(0, 1fr) minmax(0, 1fr)}
+.t-pw input{width:100%; margin-left:0; font-size:16px; padding:4px 8px}
+.t-pw{flex-direction:row; align-items:center; gap:10px; max-width:640px}
+.t-pw label{flex:1}
+
 </style>
 </head>
 <body>
@@ -1620,13 +1682,21 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
     <div class="t-body" id="tBody"></div>
   </div></div>
   <!-- 문제 내기 -->
-  <div class="modal hidden" id="qsubModal"><div class="lobbybox qsub-box">
-    <h2>✏️ 문제 내기</h2>
-    <div class="qs-row"><select id="qsLesson"></select><div class="seg" id="qsKind"><button data-k="word">단어</button><button data-k="talk">대화</button></div></div>
-    <div id="qsWord" class="qs-fields"><input id="qsEn" maxlength="30" placeholder="영어 (예: apple)"><input id="qsKo" maxlength="20" placeholder="뜻 (예: 사과)"><input id="qsE" maxlength="4" placeholder="그림 (예: 🍎)" class="sm"></div>
-    <div id="qsTalk" class="qs-fields hidden"><input id="qsQ" maxlength="60" placeholder="묻는 말 (예: How are you?)"><input id="qsQk" maxlength="40" placeholder="뜻 (예: 어떻게 지내?)">
-      <input id="qsA" maxlength="60" placeholder="대답 (예: I'm fine.)"><input id="qsAk" maxlength="40" placeholder="뜻 (예: 잘 지내.)"></div>
-    <div class="row"><button class="btn pink" id="btnQsSend">📨 보내기</button><button class="btn gray small" data-close="qsubModal">닫기</button></div>
+  <div class="modal hidden" id="qsubModal"><div class="qsub-box">
+    <div class="win-h"><b>문제 내기</b></div>
+    <p class="qs-note" id="qsNote"></p>
+    <div class="qs-row"><select id="qsLesson"></select><div class="qs-kind" id="qsKind"><button data-k="mc">4지선다</button><button data-k="ox">O·X</button></div></div>
+    <div id="qsMc" class="qs-fields">
+      <input id="qsQ" class="wide" maxlength="60" placeholder="문제 (예: 물이 끓는 온도는?)">
+      <input id="qsA" maxlength="30" placeholder="정답 (예: 100℃)"><input id="qsX1" maxlength="30" placeholder="오답 (예: 0℃)">
+      <input id="qsX2" maxlength="30" placeholder="오답 (예: 50℃)"><input id="qsX3" maxlength="30" placeholder="오답 (예: 10℃)">
+      <input id="qsE" class="wide" maxlength="4" placeholder="그림 이모지 (없어도 돼요, 예: 🔥)">
+    </div>
+    <div id="qsOx" class="qs-fields hidden">
+      <input id="qsOq" class="wide" maxlength="60" placeholder="문장 (예: 식물은 햇빛으로 양분을 만든다.)">
+      <div class="qs-oxpick wide" id="qsOxA"><button data-a="O">O</button><button data-a="X">X</button></div>
+    </div>
+    <div class="qs-btns"><button class="kbtn ok" id="btnQsSend">보내기</button><button class="kbtn no" data-close="qsubModal">닫기</button></div>
     <div class="qs-mine" id="qsMine"></div>
   </div></div>
   <!-- 서버 닫힘 -->
@@ -1655,7 +1725,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
       <div class="slots" id="slots"></div>
       <div class="host-ctrl" id="hostCtrl">
         <div class="ctrl-row"><span>⏱ 게임 시간</span><div id="timePick" class="seg"></div></div>
-        <div class="ctrl-row" id="stakeRow"><span>💰 판돈</span><div id="stakePick" class="seg"></div></div>
+        <div class="ctrl-row" id="stakeRow"><span>💰 출발 자금</span><div id="stakePick" class="seg"></div></div>
         <div class="ctrl-row"><span>🤖 컴퓨터</span>
           <button class="btn small green" id="btnAddBot">+ 추가</button>
           <button class="btn small gray" id="btnRemoveBot">− 빼기</button>
@@ -1681,7 +1751,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
       <div class="board" id="board"><div class="felt" id="felt"></div></div>
       <div class="iso-over" id="isoOver"><div class="tags" id="tags"></div><div id="deco"></div><div id="builds"></div><div class="tokens" id="tokens"></div></div>
       <div class="center-col" id="centerCol">
-        <div class="hud" id="hud"><span id="timer">⏱ --:--</span><span id="roundBox">1라운드</span><span id="fundBox" title="기부 기금 (룰렛 잭팟·축제 칸에서 받아요)">💝 0</span></div>
+        <div class="hud" id="hud"><span id="timer">⏱ --:--</span><span id="roundBox">1라운드</span><span id="fundBox" title="기부 기금 (룰렛·축제 칸에서 받아요)">💝 0</span></div>
         <div class="narr" id="narr"><div class="narr-lion" id="narrLion"></div><div class="narr-txt"><div class="narr-ko"></div><div class="narr-en"></div></div></div>
         <div class="stage hidden" id="stage"></div>
       </div>
@@ -1737,7 +1807,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
   <div class="modal hidden" id="rulesModal"><div class="rulesbox">
       <h2>📖 게임 규칙</h2>
       <ul>
-        <li>🎲 주사위를 굴려 도시에 도착하면 <b>영어 문제</b>! 맞히면 땅을 사요.</li>
+        <li>🎲 주사위를 굴려 도시에 도착하면 <b>문제</b>! 맞히면 땅을 사요.</li>
         <li>🏗️ 땅 → <b>별장 🏡 → 빌딩 🏢 → 호텔 🏨 → 랜드마크 🏰</b>. 높을수록 통행료가 엄청 비싸져요!</li>
         <li>🏰 랜드마크는 호텔이 있는 내 도시에 다시 와서 맞혀야 지을 수 있고, 아무도 못 뺏어요.</li>
         <li>🔰 첫 바퀴(출발점을 한 번 지나기 전)에는 <b>호텔을 못 지어요</b>. 빌딩까지만!</li>
@@ -1784,13 +1854,32 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 <div class="toast hidden" id="toast"></div>
 
 <script>
+/* ╔══════════════════════════════════════════════════════════════════════╗
+   ║  다른 과목(과학 등) 문제로 바꾸기 — 여기만 고치면 돼요                         ║
+   ╚══════════════════════════════════════════════════════════════════════╝
+   QUIZ 에 문제를 한 줄에 하나씩 넣으면, 영어 문제 대신 이 문제들만 나와요. (비워 두면 영어 문제)
+     unit : 단원 번호 1~10  — 보드에서 같은 색 도시 두 곳이 한 단원이에요 (없으면 아무 칸에서나 나와요)
+     q    : 문제
+     a    : 정답
+     x    : 오답 3개           (O/X 문제는 a 를 'O' 또는 'X' 로 쓰고 x 는 안 써도 돼요)
+     e    : 그림 이모지        (없어도 돼요)
+   UNIT_NAMES : 단원 이름 10개 (학생 '문제 내기'·선생님 검토 화면에 나와요. 비우면 영어 단원 이름)
+   학생이 낸 문제(4지선다·O/X)는 선생님이 채택하면 자동으로 섞여 나와요. */
+const QUIZ = [
+  // {unit:1, q:'물이 끓는 온도는 몇 ℃일까요?', a:'100℃', x:['0℃', '50℃', '10℃'], e:'🔥'},
+  // {unit:1, q:'식물은 햇빛을 받아 양분을 만든다.', a:'O'},
+];
+const UNIT_NAMES = [
+  // '1. 과학자는 어떻게 탐구할까요', '2. 온도와 열', ...
+];
+
 /* ===== 돈: 원화 (제주도 집값 기준) =====
    게임 속 숫자 1 = 100만 원. 땅값 6천만~4억 원, 처음 돈 12억 원, 월급 1억 5천만 원.
    won(n)  → "1억 2천만원"   (돈 카드·알림)
    wonS(n) → "1.2억" / "6천만" (좁은 이름표·표) */
 function manText(man){ return man % 1000 === 0 ? (man / 1000) + '천만' : man.toLocaleString('en-US') + '만'; }
-/* 게임 안 돈은 판돈에 맞춰 보여 줘요: 처음 가진 돈(RULES.startCash) = 판돈.
-   판돈 200만원 → 200만원으로 시작하고 땅값·통행료·월급도 같은 비율로 작아져요. 판돈이 없으면 가장 작은 판돈(기본 100만원) 기준. */
+/* 게임 안 돈은 출발 자금에 맞춰 보여 줘요: 처음 가진 돈(RULES.startCash) = 출발 자금.
+   출발 자금 200만원 → 200만원으로 시작하고 땅값·통행료·월급도 같은 비율로 작아져요. 출발 자금이 없으면 가장 작은 출발 자금(기본 100만원) 기준. */
 let MONEY_K = 1;
 function setMoneyStake(stakeMan, fallbackMan){
   const base = stakeMan > 0 ? stakeMan : (fallbackMan > 0 ? fallbackMan : 100);
@@ -2097,8 +2186,8 @@ const SPECIAL_INFO = {
   travel:   () => '가고 싶은 칸을 골라 비행기를 타고 날아가요',
   key:      () => '황금열쇠 카드 한 장! 상금·벌금·이동·아이템',
   speed:    () => `모두 함께 푸는 문제! 1등 +${won(RULES.speedWinReward)}`,
-  donate:   () => `${won(RULES.donation)} 기부! 모인 기금은 축제 칸·룰렛 잭팟에서 받아요`,
-  spin:     () => '룰렛을 돌려 돈·우대권·잭팟!',
+  donate:   () => `${won(RULES.donation)} 기부! 모인 기금은 축제 칸·룰렛에서 받아요`,
+  spin:     () => '룰렛을 돌려 돈·우대권·기부 기금!',
 };
 
 /* 건물 단계: 땅 → 별장 → 빌딩 → 호텔 → 랜드마크 */
@@ -2144,7 +2233,7 @@ const SPIN_SLOTS = [
   {ko:'우대권', en:'Free pass!', item:'shield', c:'#93efbf'},
   {ko:'+500', en:'Wow!', v:500, c:'#f98fb7'},
   {ko:'꽝!', en:'Oops!', v:0, c:'#d2b7eb'},
-  {ko:'잭팟!', en:'Jackpot!', fund:true, c:'#fd9e41'},
+  {ko:'기금!', en:'Fund!', fund:true, c:'#fd9e41'},
   {ko:'+200', en:'Nice!', v:200, c:'#a762cb'},
 ];
 
@@ -2183,10 +2272,12 @@ const RULES = {
   rollSec: 20,
   maxIslandTurns: 2,
   maxDoubles: 3,        // 더블 3번 연속이면 무인도
+  rescueCash: 300,      // 처음 파산할 뻔하면 한 번은 구조 지원금으로 다시 시작 (일찍 탈락해서 구경만 하지 않게)
+  tollCap: 2,           // 통행료 한 번은 처음 가진 돈의 2배까지만
   lobbyAliveMs: 20000,  // 방장 신호가 이만큼 끊기면 방 목록에서 숨김
 };
 
-/* 황금열쇠·룰렛 글씨의 돈을 원화로 (판돈 배율이 바뀌면 글씨도 따라 바뀌게 그때그때 만듦) */
+/* 황금열쇠·룰렛 글씨의 돈을 원화로 (출발 자금 배율이 바뀌면 글씨도 따라 바뀌게 그때그때 만듦) */
 for (const k of GOLDEN_KEYS) {
   const v = k.fx.v, t = k.fx.type, base = k.ko.replace(/\s*[+-]\d+$/, '');
   if (t === 'money') Object.defineProperty(k, 'ko', {get: () => base + ' +' + won(v), enumerable: true});
@@ -2620,9 +2711,37 @@ function blankOut(sentence, word){
   }
 }
 
+/* ---------- 4지선다·O/X 문제 (과목 상관없이: QUIZ + 학생이 낸 문제) ---------- */
+const QUIZ_ONLY = QUIZ.length > 0;
+const QUIZ_POOL = [];
+function addQuiz(z){
+  if (!z || !z.q || !z.a) return;
+  const ox = /^[ox]$/i.test(String(z.a).trim()) && !(z.x && z.x.length);
+  QUIZ_POOL.push({unit: Number(z.unit) || 0, q: String(z.q), a: ox ? String(z.a).trim().toUpperCase() : String(z.a), x: (z.x || []).map(String).filter(Boolean), e: z.e || '', ox, ub: z.ub});
+}
+for (const z of QUIZ) addQuiz(z);
+function unitName(L){ return UNIT_NAMES[L.no - 1] || `${L.no}단원 · ${L.ko}`; }
+function quizPoolFor(lessonId){ const L = LESSON_BY_ID[lessonId], u = QUIZ_POOL.filter(z => z.unit === L.no); return u.length ? u : (QUIZ_ONLY ? QUIZ_POOL : []); }
+function qsText(q){
+  if (q.kind === 'word') return `${esc(q.en)} = ${esc(q.ko)}`;
+  if (q.kind === 'talk') return `${esc(q.q)} → ${esc(q.a)}`;
+  return `${esc(q.q)} → ${esc(q.a)}`;
+}
+function makeQuiz(lessonId){
+  const pool = quizPoolFor(lessonId), z = pick(pool);
+  const base = {qid: uid(6), lesson: lessonId, audio: '', optSay: null, emoji: z.e};
+  if (z.ox) return Object.assign(base, {type: 'oxq', label: {ko: '맞으면 O, 틀리면 X!', en: ''}, text: z.q, options: ['O', 'X'], answer: z.a === 'O' ? 0 : 1, full: {en: '정답: ' + z.a, ko: '', e: ''}});
+  let wrong = z.x.filter(x => x !== z.a).slice(0, 3);
+  if (wrong.length < 3) for (const o of shuffle(QUIZ_POOL)) { if (wrong.length >= 3) break; if (!o.ox && o.a !== z.a && !wrong.includes(o.a)) wrong.push(o.a); }
+  const options = shuffle([z.a, ...wrong]);
+  return Object.assign(base, {type: 'quiz', label: {ko: '알맞은 답을 골라요!', en: ''}, text: z.q, options, answer: options.indexOf(z.a), full: {en: '정답: ' + z.a, ko: '', e: ''}});
+}
+
 function uniqBy(arr, f){ const seen = new Set(); return arr.filter(x => { const k = f(x); if (seen.has(k)) return false; seen.add(k); return true; }); }
 /* 보기가 겹치는 문제(학생이 낸 문제와 비슷한 경우)는 다시 만들어요 */
 function makeQuestion(type, lessonId){
+  // 다른 과목 문제가 들어 있으면 그 문제만, 아니면 학생이 낸 4지선다·O/X를 가끔 섞어요
+  if (QUIZ_ONLY || (quizPoolFor(lessonId).length && Math.random() < .3)) return makeQuiz(lessonId);
   for (let k = 0; k < 6; k++) {
     const q = makeQuestion1(type, lessonId);
     if (q.type === 'order' || (q.options && q.answer >= 0 && new Set(q.options).size === q.options.length)) return q;
@@ -2916,7 +3035,7 @@ function tollOf(S, i){
   const o = S.owners['t' + i]; if (!o) return 0;
   let v = cityAt(i).price * BUILD[o.level].toll * Math.pow(2, o.fest || 0);
   if (hasSet(S, i, o.pid)) v *= 2;
-  return r10(v);
+  return r10(Math.min(v, RULES.startCash * RULES.tollCap));
 }
 function assetOf(S, p){
   let v = p.cash;
@@ -2958,7 +3077,7 @@ function normalizeState(S){
   for (const p of S.players) { p.items = Object.assign({shield:0, lucky:0, escape:0}, p.items || {}); p.laps = p.laps || 0; }
   S.owners = S.owners || {};
   for (const o of Object.values(S.owners)) { o.level = o.level || 0; o.fest = o.fest || 0; }
-  S.log = arr(S.log); S.seenTalk = arr(S.seenTalk); S.deck = arr(S.deck);
+  S.log = arr(S.log); S.seenTalk = arr(S.seenTalk); S.seenQuiz = arr(S.seenQuiz); S.deck = arr(S.deck);
   S.settings = S.settings || {minutes:20};
   if (S.settings.stake == null) S.settings.stake = 0;
   S.phase = S.phase || {kind:'waiting', id:1};
@@ -3046,6 +3165,12 @@ class Engine {
   /* 파산: 땅을 다 팔아도 빚을 못 갚으면 탈락(구경). 혼자 남으면 바로 게임 끝 */
   bankrupt(p){
     const S = this.S;
+    if (!p.rescued) {   // 첫 파산 위기: 한 번은 구조 지원금으로 살려 줌 (두 번째부터 진짜 파산)
+      p.rescued = true; p.cash = RULES.rescueCash; p.island = 0;
+      this.fx('aid', '🆘 구조 지원금!', `${p.name} +${fmt(RULES.rescueCash)} · 다음엔 진짜 파산`, p.id);
+      this.say(`${p.name} 파산 위기! 구조 지원금으로 한 번 살아났어요`, '', {pid: p.id, youKo: '파산 위기! 구조 지원금으로 다시 시작해요 (다음엔 진짜 파산)'});
+      return this.endTurn(true);
+    }
     p.out = true; p.outAt = (S.outSeq = (S.outSeq || 0) + 1); p.cash = 0; p.island = 0;
     for (const [k, o] of Object.entries(S.owners)) if (o.pid === p.id) delete S.owners[k];
     this.fx('bankrupt', '💀 파산!', `${p.name} 탈락...`, p.id);
@@ -3104,18 +3229,18 @@ class Engine {
   i_settings(it){
     const S = this.S; if (it.pid !== S.hostId || S.status !== 'waiting') return;
     if (it.minutes != null) S.settings.minutes = [10, 15, 20, 25, 30].includes(it.minutes) ? it.minutes : 20;
-    if (it.stake != null) { const v = Math.round(Number(it.stake)); if (v >= 0 && v <= 100000) S.settings.stake = v; }   // 판돈 (만원)
+    if (it.stake != null) { const v = Math.round(Number(it.stake)); if (v >= 0 && v <= 100000) S.settings.stake = v; }   // 출발 자금 (만원)
     this.commit(); this.app.updateLobby(S);
   }
   i_start(it){
     const S = this.S;
     if (it.pid !== S.hostId || S.status !== 'waiting' || S.players.length < 2) return;
     S.status = 'playing'; S.endAt = this.now + S.settings.minutes * 60000;
-    // 판돈: 시작할 때 방장 기기가 개인 자산에서 걷고(모자라면 조천지원금), 끝나면 게임 자산 비율로 나눠 줌
+    // 출발 자금: 시작할 때 방장 기기가 개인 자산에서 걷고(모자라면 조천지원금), 끝나면 게임 자산 비율로 나눠 줌
     S.stakeDue = (S.settings.stake || 0) > 0; S.stakeTaken = false; S.settled = false; S.payouts = null; S.paid = null; S.pot = 0;
-    S.owners = {}; S.fund = 0; S.turn = 0; S.round = 1; S.seenTalk = []; S.dbl = null;
+    S.owners = {}; S.fund = 0; S.turn = 0; S.round = 1; S.seenTalk = []; S.seenQuiz = []; S.dbl = null;
     S.deck = shuffle(GOLDEN_KEYS.map((_, i) => i)); S.deckPos = 0;
-    for (const p of S.players) Object.assign(p, {cash: RULES.startCash, pos: 0, items: {shield:0, lucky:0, escape:0}, island: 0, laps: 0, correct: 0, answered: 0, out: false, outAt: 0});
+    for (const p of S.players) Object.assign(p, {cash: RULES.startCash, pos: 0, items: {shield:0, lucky:0, escape:0}, island: 0, laps: 0, correct: 0, answered: 0, out: false, outAt: 0, rescued: false});
     S.outSeq = 0;
     this.fx('start', '게임 시작!', '');
     this.beginTurn(true);
@@ -3274,9 +3399,10 @@ class Engine {
   startQuestion(type, lessonId, ctx){
     const S = this.S, q = makeQuestion(type, lessonId);
     if (q.talkKey && !S.seenTalk.includes(q.talkKey)) S.seenTalk.push(q.talkKey);
-    const sec = type === 'order' ? RULES.orderQuestionSec : RULES.questionSec;
+    if (q.text) { S.seenQuiz = (S.seenQuiz || []).filter(z => z.q !== q.text).concat([{q: q.text, a: q.options[q.answer]}]).slice(-10); }
+    const sec = q.type === 'order' ? RULES.orderQuestionSec : RULES.questionSec;
     const bots = {};
-    for (const p of S.players) if (p.bot) bots[p.id] = {at: this.now + 2200 + rnd(type === 'order' ? 6000 : 3800), ok: Math.random() < 0.7};
+    for (const p of S.players) if (p.bot) bots[p.id] = {at: this.now + 2200 + rnd(q.type === 'order' ? 6000 : 3800), ok: Math.random() < 0.7};
     this.setPhase('question', {q, ctx, answers: {}, bots, startAt: this.now + 600}, sec * 1000 + 600);
   }
   i_answer(it){
@@ -3434,8 +3560,8 @@ class Engine {
 
   applySpin(){
     const S = this.S, p = this.cur(), s = SPIN_SLOTS[S.phase.res];
-    if (s.fund) { const f = S.fund; p.cash += f; S.fund = 0; this.fx('jackpot', `🎰 잭팟! +${fmt(f)}`, '기부 기금을 전부 받았어요', p.id);
-      return this.info('🎰', f ? `잭팟! 기금 ${fmt(f)}을 받았어요!` : '잭팟! ...인데 기금이 비었어요 😅', 'Jackpot!', 'end'); }
+    if (s.fund) { const f = S.fund; p.cash += f; S.fund = 0; this.fx('jackpot', `🎁 기부 기금 +${fmt(f)}`, '모인 기금을 전부 받았어요', p.id);
+      return this.info('🎁', f ? `기부 기금 ${fmt(f)}을 받았어요!` : '기부 기금! ...인데 기금이 비었어요 😅', 'Lucky!', 'end'); }
     if (s.item) { p.items[s.item] = Math.min(2, (p.items[s.item] || 0) + 1); return this.info('🎫', '우대권을 얻었어요!', 'Free pass!', 'end'); }
     if (s.v) { p.cash += s.v; return this.info('🎡', `룰렛 ${s.ko}!`, s.en, 'end'); }
     return this.info('😝', '꽝! 다음 기회에~', 'Oops!', 'end');
@@ -3651,7 +3777,7 @@ const Sound = {
 /* ===== 앱 본체: 화면 전환, 방 연결, 그리기 ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROOT = 'bm';
+const ROOT = (typeof DATA_ROOT !== 'undefined' && /^[a-z0-9_-]{1,20}$/i.test(DATA_ROOT)) ? DATA_ROOT : 'bm';
 
 const App = {
   me: null, mode: 'local', netDB: null, db: null,
@@ -4114,7 +4240,7 @@ const App = {
       return snap;
     }).then(r => { if (!r.committed && this.code === code && this.engine.S) { this.engine.stop(); this.stopIntents(); } })
       .catch(e => console.warn('publish', e));
-    this.schoolHook(S);         // 판돈 걷기·나누기 (방장 기기)
+    this.schoolHook(S);         // 출발 자금 걷기·나누기 (방장 기기)
   },
   updateLobby(S){
     if (this.practice || !S) return;
@@ -4210,12 +4336,12 @@ const App = {
     const amHost = S.hostId === this.me.id;
     $('hostCtrl').classList.toggle('hidden', !amHost);
     for (const b of $('timePick').children) b.classList.toggle('on', Number(b.dataset.m) === S.settings.minutes);
-    // 판돈
+    // 출발 자금
     const stakes = this.practice ? [0] : (this.cfg.stakes || [0]);
-    $('stakePick').innerHTML = stakes.map(v => `<button data-s="${v}" class="${v === (S.settings.stake || 0) ? 'on' : ''}">${v ? manwon(v).replace('원', '') : '없음'}</button>`).join('');
+    $('stakePick').innerHTML = stakes.map(v => `<button data-s="${v}" class="${v === (S.settings.stake || 0) ? 'on' : ''}">${v ? manwon(v).replace('원', '') : '연습'}</button>`).join('');
     $('stakeRow').classList.toggle('hidden', !!this.practice);
     const a = this.acct && this.accounts[this.acct];
-    $('stakeInfo').innerHTML = S.settings.stake ? `💰 판돈 <b>${manwon(S.settings.stake)}</b>${a ? ` · 내 자산 ${manwon(a.cash)}` : ''}` : '';
+    $('stakeInfo').innerHTML = S.settings.stake ? `💰 출발 자금 <b>${manwon(S.settings.stake)}</b>${a ? ` · 내 자산 ${manwon(a.cash)}` : ''}` : '';
     $('btnStart').disabled = S.players.length < 2;
     $('btnAddBot').disabled = S.players.length >= 4;
     $('btnRemoveBot').disabled = !S.players.some(p => p.bot);
@@ -4459,7 +4585,7 @@ const App = {
     this.renderTiles(S, prev);
     this.renderTokens(S);
     this.renderPlayers(S);
-    if (S.phase.kind === 'over') { const sig = JSON.stringify([S.payouts || 0, S.stakeTaken || 0]); if (sig !== this._paySig) { this._paySig = sig; this.renderOver(S); } }   // 판돈 나눔 결과가 오면 다시
+    if (S.phase.kind === 'over') { const sig = JSON.stringify([S.payouts || 0, S.stakeTaken || 0]); if (sig !== this._paySig) { this._paySig = sig; this.renderOver(S); } }   // 출발 자금 나눔 결과가 오면 다시
     if (this.infoTile != null) { const box = $('tileInfo'); if (box && !box.classList.contains('hidden')) box.innerHTML = this.tileInfoHTML(S, this.infoTile); }
     this.renderLog(S);
     $('fundBox').textContent = '💝 ' + wonS(S.fund);
@@ -5077,6 +5203,10 @@ const App = {
       return `<button class="${c}" data-i="${i}" ${my || reveal ? 'disabled' : ''}>${inner}</button>`;
     }).join('') + `</div>`;
     const sayBtn = `<button class="say-btn" data-say="1" title="다시 듣기">🔊</button>`;
+    if (q.type === 'quiz' || q.type === 'oxq') {   // 과목 상관없는 4지선다·O/X
+      const pic = q.emoji ? `<div class="qemoji"><span class="qe-emo">${esc(q.emoji)}</span></div>` : '';
+      return `<div class="qbody"><div class="qrow qz" style="justify-content:center">${lion}${pic}<div class="qtext">${esc(q.text)}</div></div>${opts(q.type === 'oxq' ? 'ox' : 'list')}</div>`;
+    }
     if (q.type === 'pic') return `<div class="qbody"><div class="qrow" style="justify-content:center">${lion}<div class="qword">${esc(q.full.en)}</div><button class="mini-say" data-say="1" title="듣기">🔊</button></div>${opts('pics')}</div>`;
     if (q.type === 'word') return `<div class="qbody"><div class="qrow" style="justify-content:center">${lion}<div class="qemoji">${PX.wpic(q.full.en, 112, q.emoji)}</div><div class="qmeaning">${esc(q.meaning)}</div></div>${opts()}</div>`;
     const say1 = `<button class="mini-say" data-say="1" title="듣기">🔊</button>`;
@@ -5152,7 +5282,7 @@ const App = {
     const fe = q.full.e ? (PX.hasPic(q.full.en) ? PX.wpic(q.full.en, 40) : q.full.e) : '';
     box.innerHTML = this.qHead(S, ph) + `<div class="qin">` + verdict + this.qBody(q, my, true) +
       `<div class="full"><div class="fe">${esc(q.full.en)} ${fe}</div><div class="fk">${esc(q.full.ko)}</div></div>` +
-      `<div class="qfoot">${this.whoRow(S, ph, true)}<button class="say-btn" data-say="1" title="다시 듣기">🔊</button></div></div>`;
+      `<div class="qfoot">${this.whoRow(S, ph, true)}${q.audio || (q.full && q.full.q) ? '<button class="say-btn" data-say="1" title="다시 듣기">🔊</button>' : ''}</div></div>`;
     for (const b of box.querySelectorAll('[data-say]')) b.onclick = () => Sound.speak(q.full.q ? q.full.q + ' ... ' + q.full.a : q.full.en, {kind:'q', priority:true});
     Sound.sfx(my && my.ok ? 'correct' : 'wrong');
   },
@@ -5175,13 +5305,14 @@ const App = {
       return `<div class="expr"><div class="ex"><b>${esc(t.q)}</b><b>→ ${esc(t.a)}</b><small>${L.no}과 · ${esc(t.qk)} / ${esc(t.ak)}</small></div>
         <button data-sp="${esc(t.q + ' ... ' + t.a)}">🔊</button></div>`;
     }).join('');
+    const quizList = (S.seenQuiz || []).map(z => `<div class="expr"><div class="ex"><b>${esc(z.q)}</b><b>→ ${esc(z.a)}</b></div></div>`).join('');
     const amHost = S.hostId === this.me.id;
     $('overbox').innerHTML = `<div class="over-left"><h2 class="over-title">${PX.lion('win', 86)}<span>게임 끝!</span></h2>${ranks}
         <div class="over-btns">${amHost && !this.practice ? `<button class="btn pink" id="btnAgain">🔁 한 판 더!</button>` : ''}
         ${this.practice ? `<button class="btn pink" id="btnAgainP">🔁 다시 연습</button>` : ''}
         <button class="btn gray" id="btnHome">🏠 처음으로</button></div>
         ${!amHost && !this.practice ? '<div class="qmsg" style="text-align:center">방장이 "한 판 더"를 누르면 같은 방에서 다시 해요.</div>' : ''}</div>
-      <div class="over-right"><h3>🗣️ 오늘 만난 영어 표현</h3>${exprs || '<div class="qmsg">이번 판엔 단어 문제만 나왔어요!</div>'}</div>`;
+      <div class="over-right">${QUIZ_ONLY ? `<h3>📝 오늘 나온 문제</h3>${quizList || ''}` : `<h3>🗣️ 오늘 만난 영어 표현</h3>${exprs || quizList || '<div class="qmsg">이번 판엔 단어 문제만 나왔어요!</div>'}`}</div>`;
     $('overModal').classList.remove('hidden');
     for (const b of $('overbox').querySelectorAll('[data-sp]')) b.onclick = () => Sound.speak(b.dataset.sp, {kind:'q', priority:true});
     if ($('btnAgain')) $('btnAgain').onclick = () => this.intent({type:'restart'});
@@ -5474,8 +5605,8 @@ window.addEventListener('resize', () => {
 /* 상자 안 글자가 넘치면 줄여요 (도트 글꼴은 글자가 넓어서) */
 for (const [fn, root, sel, min] of [
   ['renderStage', () => $('stage'), '.st-ko, .st-en, .bopt, .sopt, .cn, .qmsg', 12],
-  ['renderQuestion', () => $('qbox'), '.opts button, .qword, .qmeaning, .msg, .qmsg, .qt b', 11],
-  ['renderReveal', () => $('qbox'), '.opts button, .qword, .qmeaning, .msg, .qmsg, .qt b', 11],
+  ['renderQuestion', () => $('qbox'), '.opts button, .qword, .qmeaning, .qtext, .msg, .qmsg, .qt b', 11],
+  ['renderReveal', () => $('qbox'), '.opts button, .qword, .qmeaning, .qtext, .msg, .qmsg, .qt b', 11],
   ['renderPlayers', () => document.querySelector('#scr-game'), '.pname, .pcash', 10],
   ['renderRoom', () => $('scr-room'), '.slot .nm, .snm', 10],
 ]) {
@@ -5485,7 +5616,7 @@ for (const [fn, root, sel, min] of [
 }
 
 /* ===== 학교 기능 =====
-   학생 계정·개인 자산·판돈 정산, 선생님(서버 열기/닫기·학생 관리·문제 검토·설정), 학생 문제 내기
+   학생 계정·개인 자산·출발 자금 정산, 선생님(서버 열기/닫기·학생 관리·문제 검토·설정), 학생 문제 내기
 
    bm/config            : {open, startCapital, grant, qReward, stakes:[...], teacherHash}
    bm/accounts/{aid}    : {aid, ban, no, name, pinH, cash, av, t} ← aid = b{반}n{번호}, PIN은 해시로만, 개인 자산(cash) 단위는 만원
@@ -5493,11 +5624,18 @@ for (const [fn, root, sel, min] of [
    bm/qbank/{id}        : 선생님이 받아 준 문제 (모든 기기에서 문제에 섞여 나와요)
    bm/notify/{aid}/{k}  : 알림 (문제 채택·반려 등) */
 const SCHOOL_DEF = {open: true, startCapital: 1000, grant: 400, qReward: 50, stakes: [0, 100, 200, 500], bans: 6, maxNo: 30,
-  teacherHash: 'edd8a231bd6a6ceaec951061c44467c45c66a9c6a8bd9384b137f8e28ac24d78'};   // 처음 비밀번호 (설정에서 바꿔요)
+  teacherHash: ''};   // 선생님 PIN은 처음 [선생님]을 눌렀을 때 6자리로 정해요 (미리 정해 둔 비밀번호 없음)
 const acctId = (ban, no) => `b${ban}n${no}`;
 const BAN_COLORS = ['#ff5a76', '#ff9d35', '#f5bf1f', '#3fbf6a', '#3aa9ff', '#9b7bff', '#ff7ad1', '#2fc4b8'];
 const banColor = n => BAN_COLORS[(n - 1) % BAN_COLORS.length];
 const pinHash = (aid, pin) => sha256(`bm-pin:${aid}:${pin}`);
+/* 선생님 PIN 6자리 → 천천히 만드는 해시 (숫자 6자리를 하나씩 대 보기 어렵게) */
+async function teacherHash(pin){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt: new TextEncoder().encode('bm-teacher-pin:' + ROOT), iterations: 200000, hash: 'SHA-256'}, base, 256);
+  return 'p2:' + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const hasTeacherPin = cfg => /^p2:/.test((cfg && cfg.teacherHash) || '');
 
 /* 개인 자산(만원 단위) → "1,200만원", "1억 2,000만원" */
 function manwon(n){
@@ -5557,7 +5695,7 @@ Object.assign(App, {
   onConfig(v){
     this.cfg = Object.assign({}, SCHOOL_DEF, v); this.cfgLoaded = true;
     if (!Array.isArray(this.cfg.stakes)) this.cfg.stakes = Object.values(this.cfg.stakes || {}).map(Number);
-    this.teacher = !!(this.cfg.teacherHash && this.teacherKey === this.cfg.teacherHash);
+    this.teacher = !!(hasTeacherPin(this.cfg) && this.teacherKey === this.cfg.teacherHash);
     document.documentElement.classList.toggle('is-teacher', this.teacher);
     this.applyClosed(); this.renderMeChip();
     if (!$('teacherModal').classList.contains('hidden')) this.renderTeacher();
@@ -5640,12 +5778,14 @@ Object.assign(App, {
     box.dataset.step = lg.step;
     const face = a => PX.kid(a && AVATARS.includes(a.av) ? a.av : this.me.avatar, 2);
     const back = `<button class="lg-back" data-go="back">←</button>`;
-    for (const b of $('lgWho').children) b.classList.toggle('on', (b.dataset.who === 'tch') === (lg.step === 'teacher'));
-    if (lg.step === 'teacher') {
-      box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">선생님</span></div>
-        <div class="lg-name"><input id="tPw" type="password" autocomplete="current-password" placeholder="비밀번호"><button class="btn blue" data-go="tch">확인</button></div></div>`;
-      const inp = $('tPw'); setTimeout(() => inp.focus(), 0);
-      inp.onkeydown = e => { if (e.key === 'Enter') this.teacherLogin(); };
+    const tch = lg.step === 'teacher' || lg.step === 'teacher2';
+    for (const b of $('lgWho').children) b.classList.toggle('on', (b.dataset.who === 'tch') === tch);
+    const pad = q2 => `<div class="lg-q2">${q2}</div>
+        <div class="pin-dots">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < this.pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<i></i><button data-n="0">0</button><button data-n="del">⌫</button></div>`;
+    if (tch) {
+      box.innerHTML = `<div class="pin-box"><div class="lg-q pin-who"><span class="plq">선생님</span></div>
+        ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호 6자리')}</div>`;
     } else if (lg.step === 'ban') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">반</span></div>
         <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}</b><small>반</small></button>`).join('')}</div></div>`;
@@ -5662,15 +5802,12 @@ Object.assign(App, {
     } else {
       const a = this.accounts[lg.aid];
       box.innerHTML = `<div class="pin-box"><div class="lg-q pin-who">${back}<span class="plq">${face(a)}${lg.ban}반 ${lg.no}번 ${esc(a ? a.name : lg.name)}</span></div>
-        <div class="lg-q2">${lg.step === 'pin2' ? '한 번 더' : '비밀번호'}</div>
-        <div class="pin-dots">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < this.pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
-        <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<i></i><button data-n="0">0</button><button data-n="del">⌫</button></div></div>`;
+        ${pad(lg.step === 'pin2' ? '한 번 더' : '비밀번호')}</div>`;
     }
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b || this._lgBusy) return;
       if (b.dataset.go === 'back') { Sound.sfx('pop'); return this.lgBack(); }
       if (b.dataset.go === 'name') return this.lgName();
-      if (b.dataset.go === 'tch') return this.teacherLogin();
       if (b.dataset.ban) { Sound.sfx('pop'); lg.ban = Number(b.dataset.ban); lg.step = 'no'; return this.renderLogin(); }
       if (b.dataset.no) {
         Sound.sfx('pop'); lg.no = Number(b.dataset.no); lg.aid = acctId(lg.ban, lg.no); this.pinBuf = ''; lg.pin1 = '';
@@ -5704,6 +5841,7 @@ Object.assign(App, {
       Sound.sfx('lose'); this.pinBuf = ''; this.renderLogin();
       $('loginBody').querySelector('.pin-dots').animate([{transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'none'}], {duration: 240, easing: 'steps(4)'});
     };
+    if (lg.step === 'teacher' || lg.step === 'teacher2') return this.teacherPin(pin, shake);
     if (lg.isNew && lg.step === 'pin') { lg.pin1 = pin; lg.step = 'pin2'; this.pinBuf = ''; return this.renderLogin(); }
     if (lg.step === 'pin2' && pin !== lg.pin1) { this.toast('PIN이 달라요', 1500); lg.step = 'pin'; lg.pin1 = ''; return shake(); }
     this.renderLogin();
@@ -5779,7 +5917,7 @@ Object.assign(App, {
     const a = this.acct && this.accounts[this.acct];
     $('closedCash').textContent = a ? '💰 ' + manwon(a.cash) : '';
     if (!closed || this.practice) return;
-    // 방장 기기: 진행 중인 게임은 지금 자산으로 끝내고(판돈 정산), 대기실은 닫아요
+    // 방장 기기: 진행 중인 게임은 지금 자산으로 끝내고(출발 자금 정산), 대기실은 닫아요
     const E = this.engine;
     if (E.S && this.code && E.S.code === this.code && E.S.hostId === this.me.id) {
       if (E.S.status === 'playing') { E.endGame(); E.commit(); }
@@ -5787,7 +5925,7 @@ Object.assign(App, {
     }
   },
 
-  /* ---------- 판돈: 시작할 때 걷고, 끝나면 나눔 (방장 기기만) ---------- */
+  /* ---------- 출발 자금: 시작할 때 걷고, 끝나면 나눔 (방장 기기만) ---------- */
   schoolHook(S){
     if (this.practice || !S || !this.code || S.code !== this.code) return;
     if (S.status === 'playing' && S.stakeDue && !S.stakeTaken && !this._staking) this.takeStakes(S);
@@ -5812,7 +5950,7 @@ Object.assign(App, {
     const E = this.engine; if (!E.S || E.S.code !== code) return;
     E.S.stakeTaken = true; E.S.stakeDue = false; E.S.paid = paid; E.S.pot = stake * paid.length;
     for (const [id, g] of grants) { const p = E.P(id); if (p) E.fx('grant', `🎁 조천지원금 +${manwon(g)}`, p.name, id); }
-    E.fx('pot', `💰 판돈 ${manwon(E.S.pot)}`, `${paid.length}명 × ${manwon(stake)}`, null);
+    E.fx('pot', `🏦 출발 자금 ${manwon(stake)}`, `${paid.length}명 출발!`, null);
     E.commit();
   },
   async settleStakes(S){
@@ -5844,44 +5982,49 @@ Object.assign(App, {
       if (!L.words.some(w => w.en.toLowerCase() === String(q.en).toLowerCase())) L.words.push({en: q.en, ko: q.ko, e: q.e || '', ub: k});
     } else if (q.kind === 'talk' && q.q && q.a) {
       L.talk.push({q: q.q, qk: q.qk || '', a: q.a, ak: q.ak || '', h: q.h || '💬', ub: k});
+    } else if ((q.kind === 'mc' || q.kind === 'ox') && q.q && q.a) {
+      addQuiz({unit: L.no, q: q.q, a: q.a, x: q.x || [], e: q.e || '', ub: k});
     }
   },
 
-  /* ---------- 학생: 문제 내기 ---------- */
+  /* ---------- 학생: 문제 내기 (4지선다 · O/X — 과목 상관없이) ---------- */
   openQSub(){
     if (!this.ensureName()) return;
-    this.qsKind = this.qsKind || 'word';
-    $('qsLesson').innerHTML = LESSONS.map(L => `<option value="${L.id}">${L.no}과 · ${esc(L.ko)}</option>`).join('');
+    this.qsKind = this.qsKind === 'ox' ? 'ox' : 'mc'; this.qsOx = this.qsOx || 'O';
+    $('qsLesson').innerHTML = LESSONS.map(L => `<option value="${L.id}">${esc(unitName(L))}</option>`).join('');
+    $('qsNote').textContent = `선생님이 채택하면 ${manwon(this.cfg.qReward || 0)}을 받아요.`;
     this.renderQsKind();
     $('qsubModal').classList.remove('hidden');
     this.renderMyQs();
   },
   renderQsKind(){
     for (const b of $('qsKind').children) b.classList.toggle('on', b.dataset.k === this.qsKind);
-    $('qsWord').classList.toggle('hidden', this.qsKind !== 'word');
-    $('qsTalk').classList.toggle('hidden', this.qsKind !== 'talk');
+    for (const b of $('qsOxA').children) b.classList.toggle('on', b.dataset.a === this.qsOx);
+    $('qsMc').classList.toggle('hidden', this.qsKind !== 'mc');
+    $('qsOx').classList.toggle('hidden', this.qsKind !== 'ox');
   },
   async sendQSub(){
-    const v = id => $(id).value.trim(), hasEn = s => /[a-z]/i.test(s), hasKo = s => /[가-힣]/.test(s);
+    const v = id => $(id).value.trim();
     const q = {by: this.acct, name: this.me.name, lesson: $('qsLesson').value, kind: this.qsKind, t: this.netDB.now(), status: 'wait'};
-    if (this.qsKind === 'word') {
-      Object.assign(q, {en: v('qsEn').slice(0, 30), ko: v('qsKo').slice(0, 20), e: [...v('qsE')].slice(0, 2).join('')});
-      if (!hasEn(q.en) || !hasKo(q.ko)) { this.toast('영어 단어와 뜻을 써요'); return; }
+    if (this.qsKind === 'mc') {
+      Object.assign(q, {q: v('qsQ').slice(0, 60), a: v('qsA').slice(0, 30), x: [v('qsX1'), v('qsX2'), v('qsX3')].map(s => s.slice(0, 30)), e: [...v('qsE')].slice(0, 2).join('')});
+      if (!q.q || !q.a || q.x.some(s => !s)) { this.toast('문제·정답·오답 3개를 모두 써요'); return; }
+      if (new Set([q.a, ...q.x]).size < 4) { this.toast('보기 4개가 모두 달라야 해요'); return; }
     } else {
-      Object.assign(q, {q: v('qsQ').slice(0, 60), qk: v('qsQk').slice(0, 40), a: v('qsA').slice(0, 60), ak: v('qsAk').slice(0, 40)});
-      if (!hasEn(q.q) || !hasEn(q.a) || !hasKo(q.qk) || !hasKo(q.ak)) { this.toast('묻는 말·대답과 뜻을 모두 써요'); return; }
+      Object.assign(q, {q: v('qsOq').slice(0, 60), a: this.qsOx === 'X' ? 'X' : 'O'});
+      if (!q.q) { this.toast('문장을 써요'); return; }
     }
     if (this._qsAt && Date.now() - this._qsAt < 5000) { this.toast('천천히 보내요 🙂'); return; }
     this._qsAt = Date.now();
     await this.netDB.ref(ROOT + '/qsubmit').push(q);
-    for (const id of ['qsEn', 'qsKo', 'qsE', 'qsQ', 'qsQk', 'qsA', 'qsAk']) $(id).value = '';
+    for (const id of ['qsQ', 'qsA', 'qsX1', 'qsX2', 'qsX3', 'qsE', 'qsOq']) $(id).value = '';
     Sound.sfx('coin'); this.toast('📨 보냈어요!');
     this.renderMyQs();
   },
   async renderMyQs(){
     const all = (await this.netDB.ref(ROOT + '/qsubmit').once()) || {};
     const mine = Object.values(all).filter(q => q && q.by === this.acct).sort((a, b) => b.t - a.t).slice(0, 8);
-    $('qsMine').innerHTML = mine.map(q => `<div class="qs-item ${q.status}"><span>${q.kind === 'word' ? `${esc(q.en)} = ${esc(q.ko)}` : `${esc(q.q)} → ${esc(q.a)}`}</span>
+    $('qsMine').innerHTML = mine.map(q => `<div class="qs-item ${q.status}"><span>${qsText(q)}</span>
       <b>${q.status === 'ok' ? `✅ +${manwon(q.reward || 0)}` : q.status === 'no' ? '❌' : '⏳'}</b></div>`).join('');
   },
 
@@ -5890,22 +6033,39 @@ Object.assign(App, {
     if (!this.teacher) { this.openLogin(); this.lg.step = 'teacher'; this.renderLogin(); return; }
     this.tTab = this.tTab || 'server'; $('teacherModal').classList.remove('hidden'); this.watchTeacher(); this.renderTeacher();
   },
-  async teacherLogin(){
-    if (this._tBusy) return;
-    const pw = $('tPw').value;
-    const h = await sha256('bm-teacher:' + pw);
-    if (h !== this.cfg.teacherHash) { Sound.sfx('lose'); this.toast('비밀번호가 달라요'); $('tPw').value = ''; $('tPw').focus(); return; }
-    this._tBusy = true;
-    try { await this.ensurePinKeys(pw); } finally { this._tBusy = false; }
-    this.teacherKey = h; this.schoolStore.set('bm_teacher', h);
-    this.teacher = true; document.documentElement.classList.add('is-teacher');
-    this.leaveLogin(() => { this.showHome(); this.openTeacher(); });
+  /* 선생님 PIN: 처음이면 6자리를 두 번 눌러 정하고, 그다음부터는 그 PIN으로 들어가요 */
+  async teacherPin(pin, shake){
+    const lg = this.lg, isNew = !hasTeacherPin(this.cfg);
+    if (isNew && lg.step === 'teacher') { lg.pin1 = pin; lg.step = 'teacher2'; this.pinBuf = ''; return this.renderLogin(); }
+    if (lg.step === 'teacher2' && pin !== lg.pin1) { this.toast('PIN이 달라요', 1500); lg.step = 'teacher'; lg.pin1 = ''; return shake(); }
+    this.renderLogin();
+    this._lgBusy = true;
+    try {
+      const h = await teacherHash(pin);
+      if (isNew) {
+        const r = await this.netDB.ref(ROOT + '/config/teacherHash').transaction(c => hasTeacherPin({teacherHash: c}) ? undefined : h);
+        if (!r.committed || r.value !== h) { this.toast('이미 선생님 PIN이 있어요', 1800); lg.step = 'teacher'; lg.pin1 = ''; this.cfg.teacherHash = r.value || this.cfg.teacherHash; return shake(); }
+        this.cfg.teacherHash = h;
+      } else if (h !== this.cfg.teacherHash) { this.toast('PIN이 달라요', 1500); return shake(); }
+      await this.ensurePinKeys(pin, isNew);
+      this.teacherKey = h; this.schoolStore.set('bm_teacher', h);
+      this.teacher = true; document.documentElement.classList.add('is-teacher');
+      if (isNew) this.toast('🔒 선생님 PIN을 정했어요', 2000);
+      this.leaveLogin(() => { this.showHome(); this.openTeacher(); });
+    } finally { this._lgBusy = false; }
   },
   /* 학생 PIN을 잠그는 열쇠: 없으면 만들고, 있으면 선생님 비밀번호로 개인키를 열어 이 기기에 기억 */
-  async ensurePinKeys(pw){
+  async ensurePinKeys(pw, fresh){
     try {
       const ref = this.netDB.ref(ROOT + '/config/pinKeys');
       let cur = await ref.once();
+      if (fresh && cur && cur.pub) {               // PIN을 새로 정했는데 예전 비밀번호로 잠긴 열쇠면 새로 만들고, 학생 PIN은 다음 로그인 때 다시 잠가요
+        let ok = false; try { await openPriv(cur.priv, pw); ok = true; } catch (e) {}
+        if (!ok) {
+          await ref.set(null); cur = null;
+          for (const aid of Object.keys(this.accounts || {})) if (this.accounts[aid] && this.accounts[aid].pinE) await this.netDB.ref(`${ROOT}/accounts/${aid}/pinE`).set(null);
+        }
+      }
       if (!cur || !cur.pub) {
         const kp = await crypto.subtle.generateKey({name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256'}, true, ['encrypt', 'decrypt']);
         const pub = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey)), priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
@@ -5918,14 +6078,14 @@ Object.assign(App, {
     } catch (e) { console.warn('pinKeys', e); }
   },
   async changeTeacherPw(pw, pw2){
-    if (pw.length < 4) { this.toast('비밀번호는 4글자 이상'); return; }
-    if (pw !== pw2) { this.toast('두 비밀번호가 달라요'); return; }
-    const h = await sha256('bm-teacher:' + pw), db = this.netDB;
+    if (!/^\d{6}$/.test(pw)) { this.toast('PIN은 숫자 6자리예요'); return; }
+    if (pw !== pw2) { this.toast('두 PIN이 달라요'); return; }
+    const h = await teacherHash(pw), db = this.netDB;
     const up = {teacherHash: h};
     if (this.tPriv) { const k = this.cfg.pinKeys; if (k && k.pub) up.pinKeys = {pub: k.pub, priv: await sealPriv(this.tPriv, pw)}; }
     await db.ref(ROOT + '/config').update(up);
     this.teacherKey = h; this.schoolStore.set('bm_teacher', h);
-    this.toast('비밀번호를 바꿨어요');
+    this.toast('PIN을 바꿨어요');
   },
   teacherLogout(){
     this.teacher = false; this.teacherKey = ''; this.tPriv = null; this.schoolStore.del('bm_teacher'); this.schoolStore.del('bm_tpriv');
@@ -5953,10 +6113,10 @@ Object.assign(App, {
       const now = db.now(), rooms = Object.values(this.tLobby || {}).filter(r => r && this.lobbyAlive(r, now));
       box.innerHTML = `<div class="t-server">
           <button class="t-toggle ${cfg.open === false ? 'off' : 'on'}" id="tToggle">${cfg.open === false ? '🔒 서버 닫힘' : '🟢 서버 열림'}</button>
-          <div class="t-hint">${cfg.open === false ? '누르면 열어요' : '누르면 닫아요 (진행 중인 게임은 지금 자산으로 끝나고 판돈이 나눠져요)'}</div>
+          <div class="t-hint">${cfg.open === false ? '누르면 열어요' : '누르면 닫아요 (진행 중인 게임은 지금 자산으로 끝나고 출발 자금이 정산돼요)'}</div>
         </div>
         <h4>지금 열린 방 ${rooms.length}개</h4>
-        <div class="t-rooms">${rooms.map(r => `<div><b>${esc(r.code)}</b> ${esc(r.host)}의 방 · ${r.count}명 · ${r.status === 'playing' ? '게임 중' : r.status === 'over' ? '끝남' : '대기'}${r.stake ? ` · 판돈 ${manwon(r.stake)}` : ''}
+        <div class="t-rooms">${rooms.map(r => `<div><b>${esc(r.code)}</b> ${esc(r.host)}의 방 · ${r.count}명 · ${r.status === 'playing' ? '게임 중' : r.status === 'over' ? '끝남' : '대기'}${r.stake ? ` · 출발 자금 ${manwon(r.stake)}` : ''}
           <button class="btn blue small t-watch" data-watch="${esc(r.code)}">👀 들어가 보기</button></div>`).join('') || '<div class="t-none">없음</div>'}</div>
         <button class="link-btn" id="tFbSetup">Firebase 설정</button>`;
       $('tToggle').onclick = () => { db.ref(ROOT + '/config/open').set(cfg.open === false); Sound.sfx('coin'); };
@@ -5993,12 +6153,16 @@ Object.assign(App, {
     } else if (this.tTab === 'review') {
       const wait = Object.entries(this.qsubs || {}).filter(([, q]) => q && q.status === 'wait').sort((a, b) => a[1].t - b[1].t);
       const bankN = Object.keys(this.qbank || {}).length;
-      const L = id => { const l = LESSON_BY_ID[id]; return l ? `${l.no}과` : ''; };
+      const L = id => { const l = LESSON_BY_ID[id]; return l ? esc(unitName(l)) : ''; };
       box.innerHTML = `<div class="t-revhead">검토할 문제 ${wait.length}개 · 받아 준 문제 ${bankN}개 · 채택 상금 ${manwon(cfg.qReward)}</div>
         <div class="t-revs">${wait.map(([id, q]) => `<div class="t-rev" data-id="${esc(id)}">
-          <div class="t-rev-h"><b>${esc(q.name)}</b> · ${L(q.lesson)} · ${q.kind === 'word' ? '단어' : '대화'}</div>
+          <div class="t-rev-h"><b>${esc(q.name)}</b> · ${L(q.lesson)} · ${{word: '단어', talk: '대화', mc: '4지선다', ox: 'O·X'}[q.kind] || ''}</div>
           ${q.kind === 'word'
             ? `<div class="t-rev-f"><input data-f="en" value="${esc(q.en)}"><input data-f="ko" value="${esc(q.ko)}"><input data-f="e" value="${esc(q.e || '')}" class="sm"></div>`
+            : q.kind === 'mc'
+            ? `<div class="t-rev-f"><input data-f="q" value="${esc(q.q)}"><input data-f="e" value="${esc(q.e || '')}" class="sm"></div><div class="t-rev-f"><input data-f="a" value="${esc(q.a)}" title="정답">${(q.x || []).map((x, k) => `<input data-f="x${k}" value="${esc(x)}" title="오답">`).join('')}</div>`
+            : q.kind === 'ox'
+            ? `<div class="t-rev-f"><input data-f="q" value="${esc(q.q)}"><input data-f="a" value="${esc(q.a)}" class="sm" title="O 또는 X"></div>`
             : `<div class="t-rev-f"><input data-f="q" value="${esc(q.q)}"><input data-f="qk" value="${esc(q.qk)}"></div><div class="t-rev-f"><input data-f="a" value="${esc(q.a)}"><input data-f="ak" value="${esc(q.ak)}"></div>`}
           <div class="t-rev-b"><button class="btn green small" data-act="ok">수락 +${manwon(cfg.qReward)}</button><button class="btn gray small" data-act="no">거절</button></div></div>`).join('') || '<div class="t-none">새 문제가 없어요</div>'}</div>`;
       box.querySelector('.t-revs').onclick = e => {
@@ -6010,13 +6174,13 @@ Object.assign(App, {
       };
     } else if (this.tTab === 'settings') {
       box.innerHTML = `<div class="t-set">
-          <label>처음 자산 <input id="sCap" type="number" value="${cfg.startCapital}"> 만원</label>
-          <label>조천지원금 <input id="sGrant" type="number" value="${cfg.grant}"> 만원</label>
-          <label>문제 채택 상금 <input id="sQr" type="number" value="${cfg.qReward}"> 만원</label>
-          <label>판돈 고르기 <input id="sStakes" value="${(cfg.stakes || []).join(', ')}"> 만원</label>
-          <label>반 <input id="sBans" type="number" min="1" max="20" value="${cfg.bans}"> 개 · 번호 <input id="sMaxNo" type="number" min="1" max="60" value="${cfg.maxNo}"> 번까지</label>
+          <label><span>처음 자산</span><input id="sCap" type="number" value="${cfg.startCapital}"><em>만원</em></label>
+          <label><span>조천지원금</span><input id="sGrant" type="number" value="${cfg.grant}"><em>만원</em></label>
+          <label><span>문제 채택 상금</span><input id="sQr" type="number" value="${cfg.qReward}"><em>만원</em></label>
+          <label><span>출발 자금 고르기</span><input id="sStakes" value="${(cfg.stakes || []).join(', ')}"><em>만원</em></label>
+          <label class="t-two"><span>반 · 번호</span><input id="sBans" type="number" min="1" max="20" value="${cfg.bans}"><em>개 반</em><input id="sMaxNo" type="number" min="1" max="60" value="${cfg.maxNo}"><em>번까지</em></label>
           <button class="btn blue" id="sSave">저장</button></div>
-        <div class="t-set t-pw"><label>선생님 비밀번호 바꾸기 <input id="sPw" type="password" autocomplete="new-password" placeholder="새 비밀번호"> <input id="sPw2" type="password" autocomplete="new-password" placeholder="한 번 더"></label>
+        <div class="t-set t-pw"><label><span>선생님 PIN 바꾸기</span><input id="sPw" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="새 PIN 6자리"> <input id="sPw2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="한 번 더"></label>
           <button class="btn blue small" id="sPwSave">바꾸기</button></div>
         <div class="t-set2"><button class="btn gray small" id="tOut">선생님 로그아웃</button></div>`;
       $('sPwSave').onclick = () => this.changeTeacherPw($('sPw').value, $('sPw2').value);
@@ -6034,6 +6198,8 @@ Object.assign(App, {
     const db = this.netDB, q = this.qsubs[id]; if (!q) return;
     const reward = this.cfg.qReward;
     const item = q.kind === 'word' ? {kind: 'word', lesson: q.lesson, en: f.en || q.en, ko: f.ko || q.ko, e: f.e != null ? f.e : (q.e || '')}
+      : q.kind === 'mc' ? {kind: 'mc', lesson: q.lesson, q: f.q || q.q, a: f.a || q.a, x: (q.x || []).map((x, k) => f['x' + k] || x), e: f.e != null ? f.e : (q.e || '')}
+      : q.kind === 'ox' ? {kind: 'ox', lesson: q.lesson, q: f.q || q.q, a: /^x$/i.test(f.a || q.a) ? 'X' : 'O'}
       : {kind: 'talk', lesson: q.lesson, q: f.q || q.q, qk: f.qk || q.qk, a: f.a || q.a, ak: f.ak || q.ak};
     item.by = q.by; item.name = q.name; item.t = db.now();
     await db.ref(`${ROOT}/qbank/${id}`).set(item);
@@ -6062,6 +6228,7 @@ Object.assign(App, {
     $('btnQSub').onclick = () => this.openQSub();
     $('qsKind').onclick = e => { const b = e.target.closest('button[data-k]'); if (b) { this.qsKind = b.dataset.k; this.renderQsKind(); } };
     $('btnQsSend').onclick = () => this.sendQSub();
+    $('qsOxA').onclick = e => { const b = e.target.closest('button[data-a]'); if (b) { this.qsOx = b.dataset.a; this.renderQsKind(); } };
     $('stakePick').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) this.intent({type: 'settings', stake: Number(b.dataset.s)}); };
   },
 });
