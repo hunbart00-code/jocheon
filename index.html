@@ -1618,6 +1618,9 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 .t-pw{flex-direction:row; align-items:center; gap:10px; max-width:640px}
 .t-pw label{flex:1}
 
+/* 새 비밀번호·한 번 더 일 때만 한 줄 보여요 */
+#scr-login .lgs-panel .lg-q2.on{display:block}
+
 </style>
 </head>
 <body>
@@ -2845,10 +2848,12 @@ function checkAnswer(q, choice){
 }
 
 /* 저장소가 막혀 있어도 앱이 멈추지 않게 */
+// 데이터 이름이 다르면(다른 반·과목) 같은 주소에서 열어도 로그인 기억이 섞이지 않게 이름을 앞에 붙여요
+const STORE_PFX = (typeof DATA_ROOT !== 'undefined' && DATA_ROOT !== 'bm' && /^[a-z0-9_-]{1,20}$/i.test(DATA_ROOT)) ? DATA_ROOT + ':' : '';
 const mkStore = kind => ({
-  get(k){ try { return window[kind].getItem(k); } catch (e) { return null; } },
-  set(k, v){ try { window[kind].setItem(k, v); } catch (e) {} },
-  del(k){ try { window[kind].removeItem(k); } catch (e) {} },
+  get(k){ try { return window[kind].getItem(STORE_PFX + k); } catch (e) { return null; } },
+  set(k, v){ try { window[kind].setItem(STORE_PFX + k, v); } catch (e) {} },
+  del(k){ try { window[kind].removeItem(STORE_PFX + k); } catch (e) {} },
 });
 const Store = mkStore('localStorage'), SStore = mkStore('sessionStorage');
 /* ===== 데이터 연결 =====
@@ -3777,7 +3782,8 @@ const Sound = {
 /* ===== 앱 본체: 화면 전환, 방 연결, 그리기 ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ROOT = (typeof DATA_ROOT !== 'undefined' && /^[a-z0-9_-]{1,20}$/i.test(DATA_ROOT)) ? DATA_ROOT : 'bm';
+// Firebase 규칙이 bm 아래만 열려 있어서, 다른 데이터 이름은 bm/이름 아래에 따로 둬요
+const ROOT = (typeof DATA_ROOT !== 'undefined' && DATA_ROOT !== 'bm' && /^[a-z0-9_-]{1,20}$/i.test(DATA_ROOT)) ? 'bm/' + DATA_ROOT : 'bm';
 
 const App = {
   me: null, mode: 'local', netDB: null, db: null,
@@ -5780,12 +5786,12 @@ Object.assign(App, {
     const back = `<button class="lg-back" data-go="back">←</button>`;
     const tch = lg.step === 'teacher' || lg.step === 'teacher2';
     for (const b of $('lgWho').children) b.classList.toggle('on', (b.dataset.who === 'tch') === tch);
-    const pad = q2 => `<div class="lg-q2">${q2}</div>
+    const pad = (q2, show) => `<div class="lg-q2${show ? ' on' : ''}">${q2}</div>
         <div class="pin-dots">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < this.pinBuf.length ? 'on' : ''}"></i>`).join('')}</div>
         <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<i></i><button data-n="0">0</button><button data-n="del">⌫</button></div>`;
     if (tch) {
       box.innerHTML = `<div class="pin-box"><div class="lg-q pin-who"><span class="plq">선생님</span></div>
-        ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호 6자리')}</div>`;
+        ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호', lg.step === 'teacher2' || !hasTeacherPin(cfg))}</div>`;
     } else if (lg.step === 'ban') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">반</span></div>
         <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}</b><small>반</small></button>`).join('')}</div></div>`;
@@ -5802,7 +5808,7 @@ Object.assign(App, {
     } else {
       const a = this.accounts[lg.aid];
       box.innerHTML = `<div class="pin-box"><div class="lg-q pin-who">${back}<span class="plq">${face(a)}${lg.ban}반 ${lg.no}번 ${esc(a ? a.name : lg.name)}</span></div>
-        ${pad(lg.step === 'pin2' ? '한 번 더' : '비밀번호')}</div>`;
+        ${pad(lg.step === 'pin2' ? '한 번 더' : lg.isNew ? '새 비밀번호' : '비밀번호', lg.step === 'pin2' || lg.isNew)}</div>`;
     }
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b || this._lgBusy) return;
@@ -6220,6 +6226,13 @@ Object.assign(App, {
   bindSchool(){
     if (this._schoolBound) return; this._schoolBound = true;
     $('btnLogout').onclick = () => { if (this._loAsk && Date.now() - this._loAsk < 3000) { this._loAsk = 0; this.teacher && !this.acct ? this.teacherLogout() : this.logout(); } else { this._loAsk = Date.now(); this.toast('한 번 더 누르면 로그아웃'); } };
+    // 비밀번호는 키보드 숫자로도 눌러요
+    if (!this._kbBound) this._kbBound = true, document.addEventListener('keydown', e => {
+      const lg = this.lg; if (!lg || !/^(pin|pin2|teacher|teacher2)$/.test(lg.step) || !this.onLogin() || this._lgBusy) return;
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      const d = /^(Digit|Numpad)(\d)$/.exec(e.code);
+      if (d) { e.preventDefault(); this.lgKey(d[2]); } else if (e.key === 'Backspace') { e.preventDefault(); this.lgKey('del'); }
+    });
     $('lgWho').onclick = e => { const b = e.target.closest('button[data-who]'); if (!b) return; Sound.sfx('pop'); this.lg = {step: b.dataset.who === 'tch' ? 'teacher' : 'ban'}; this.pinBuf = ''; this.renderLogin(); };
     $('btnTeacherOpen').onclick = () => this.openTeacher();
     $('btnClosedTeacher').onclick = () => this.openTeacher();
