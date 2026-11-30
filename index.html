@@ -1732,7 +1732,6 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
       <div class="qs-oxpick wide" id="qsOxA"><button data-a="O">O</button><button data-a="X">X</button></div>
     </div>
     <div class="qs-btns"><button class="kbtn ok" id="btnQsSend">보내기</button><button class="kbtn no" data-close="qsubModal">닫기</button></div>
-    <div class="qs-mine" id="qsMine"></div>
   </div></div>
   <!-- 서버 닫힘 -->
   <div class="closed-ov hidden" id="closedOverlay"><div class="co-in"><div class="co-lock">🔒</div><b>서버가 닫혀 있어요</b><span id="closedCash"></span>
@@ -6057,7 +6056,6 @@ Object.assign(App, {
     this.renderQsKind();
     $('qsubModal').classList.remove('hidden');
     this.fitQs();
-    this.renderMyQs();
   },
   renderQsKind(){
     for (const b of $('qsKind').children) b.classList.toggle('on', b.dataset.k === this.qsKind);
@@ -6089,9 +6087,9 @@ Object.assign(App, {
     await this.netDB.ref(ROOT + '/qsubmit').push(q);
     for (const id of ['qsQ', 'qsA', 'qsX1', 'qsX2', 'qsX3', 'qsE', 'qsOq']) $(id).value = '';
     Sound.sfx('coin'); this.toast('📨 보냈어요!');
-    this.renderMyQs();
   },
   async renderMyQs(){
+    if (!$('qsMine')) return;
     const all = (await this.netDB.ref(ROOT + '/qsubmit').once()) || {};
     const mine = Object.values(all).filter(q => q && q.by === this.acct).sort((a, b) => b.t - a.t).slice(0, 8);
     $('qsMine').innerHTML = mine.map(q => `<div class="qs-item ${q.status}"><span>${qsText(q)}</span>
