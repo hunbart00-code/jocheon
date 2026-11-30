@@ -1621,6 +1621,38 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 /* 새 비밀번호·한 번 더 일 때만 한 줄 보여요 */
 #scr-login .lgs-panel .lg-q2.on{display:block}
 
+/* 로그인: 로고 + 창을 화면 정가운데 (위치는 fitLogin이 계산), 창 안 내용은 세로 가운데 */
+#scr-login.lg-up .lgs-logo{top:var(--lg-top, 2vh)}
+#scr-login .lgs-pos{top:var(--lg-pos-top, calc(2vh + min(32vw, 470px) / var(--logo-ar, 3.41) + 1.4vh))}
+#scr-login .lgs-panel{box-sizing:border-box}
+#scr-login .lgs-panel #loginBody{flex:1 1 auto; display:flex; flex-direction:column; justify-content:center}
+
+/* 문제 내기 창: 칸 높이를 글자보다 넉넉히(위아래 안 잘리게), 창은 눌리지 않고 화면이 낮으면 통째로 줄여요 */
+.qsub-box{max-height:none; transform:scale(var(--qk, 1)); transform-origin:50% 50%; width:min(580px, 92vw)}
+.qsub-box > *{flex:none}
+.qsub-box > .win-h{height:28px; min-height:28px}
+.qs-note{line-height:1.4; white-space:nowrap}
+.qs-row select{height:52px; border-width:11px 12px; line-height:normal}
+.qs-kind button{height:52px; border-width:11px; line-height:1}
+.qs-oxpick button{height:64px; border-width:11px; line-height:1}
+.qs-fields input{height:54px; border-width:12px; padding:0 6px; line-height:normal}
+.kbtn{height:64px; padding:0; line-height:1}
+.qs-mine{max-height:132px; overflow-y:auto}
+.qs-mine:empty{display:none}
+.qs-item{line-height:1.4}
+
+/* 반 단추: '1반' 한 줄 */
+#scr-login .lgs-panel .lg-bans b{font-size:44px; line-height:1; white-space:nowrap; letter-spacing:-1px}
+#scr-login .lgs-panel .lg-bans.n4 b, #scr-login .lgs-panel .lg-bans.n8 b{font-size:33px}
+
+/* 반 단추 글자: 작고 매끈하게 (도트 글꼴·굵은 테두리 대신) */
+#scr-login .lgs-panel .lg-bans b, #scr-login .lgs-panel .lg-bans.n4 b, #scr-login .lgs-panel .lg-bans.n8 b{
+  font:700 26px 'Pretendard', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; letter-spacing:0;
+  color:#fff; text-shadow:0 2px 0 rgba(27, 20, 48, .45); -webkit-font-smoothing:antialiased}
+/* 문제 내기: 아래 한 줄 */
+.qs-note{order:10; margin:0; font-size:22px; color:#1a7a3b; text-align:center}
+.qs-mine{order:11}
+
 </style>
 </head>
 <body>
@@ -1693,10 +1725,10 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
       <input id="qsQ" class="wide" maxlength="60" placeholder="문제 (예: 물이 끓는 온도는?)">
       <input id="qsA" maxlength="30" placeholder="정답 (예: 100℃)"><input id="qsX1" maxlength="30" placeholder="오답 (예: 0℃)">
       <input id="qsX2" maxlength="30" placeholder="오답 (예: 50℃)"><input id="qsX3" maxlength="30" placeholder="오답 (예: 10℃)">
-      <input id="qsE" class="wide" maxlength="4" placeholder="그림 이모지 (없어도 돼요, 예: 🔥)">
+      <input id="qsE" class="wide" maxlength="4" placeholder="그림 이모지 (안 써도 돼요) 🔥">
     </div>
     <div id="qsOx" class="qs-fields hidden">
-      <input id="qsOq" class="wide" maxlength="60" placeholder="문장 (예: 식물은 햇빛으로 양분을 만든다.)">
+      <input id="qsOq" class="wide" maxlength="60" placeholder="문장 (예: 달은 스스로 빛을 낸다.)">
       <div class="qs-oxpick wide" id="qsOxA"><button data-a="O">O</button><button data-a="X">X</button></div>
     </div>
     <div class="qs-btns"><button class="kbtn ok" id="btnQsSend">보내기</button><button class="kbtn no" data-close="qsubModal">닫기</button></div>
@@ -5602,7 +5634,7 @@ window.addEventListener('load', () => App.init());
 /* 화면 높이가 낮으면(휴대폰 가로 등) 대기실·패널을 촘촘하게 */
 function markShort(){ document.documentElement.classList.toggle('short', (window.DESIGN_H || innerHeight) < 600); }
 markShort(); window.addEventListener('resize', markShort);
-window.addEventListener('resize', () => { if (App.fitLogin) App.fitLogin(); });
+window.addEventListener('resize', () => { if (App.fitLogin) App.fitLogin(); if (App.fitQs) App.fitQs(); });
 window.addEventListener('resize', () => {
   clearTimeout(App._rz);
   App._rz = setTimeout(() => { if (App.state && App.state.status !== 'waiting' && App.code) { App.layoutBoard(); App.renderTiles(App.state, null); App.renderTokens(App.state); } else App.layoutDirty = true; }, 150);
@@ -5748,11 +5780,34 @@ Object.assign(App, {
     }
   },
   /* 화면이 낮으면 로그인 창을 통째로 줄여서 아래로 넘치지 않게 */
+  /* 로고 + 로그인 창을 한 덩어리로 보고 화면 정가운데에 둬요.
+     창 높이는 가장 긴 단계(비밀번호 숫자판) 기준으로 고정 → 단계가 바뀌어도 로고·창이 움직이지 않고, 안쪽 내용만 가운데 */
+  lgRefH(){
+    const key = innerWidth + 'x' + innerHeight + ':' + document.documentElement.className;
+    if (this._lgRefKey === key && this._lgRefH) return this._lgRefH;
+    const pn = document.querySelector('#lgsPos .lgs-panel'); if (!pn) return 0;
+    const c = pn.cloneNode(true);
+    c.classList.remove('pre', 'boing-in', 'boing-out');
+    c.style.cssText = 'position:absolute; left:-9999px; top:0; visibility:hidden; min-height:0; animation:none';
+    const body = c.querySelector('#loginBody'); body.removeAttribute('id'); body.className = 'lg-measure';
+    body.innerHTML = `<div class="pin-box"><div class="lg-q pin-who"><span class="plq">선생님</span></div><div class="lg-q2 on">새 비밀번호</div>
+      <div class="pin-dots">${'<i></i>'.repeat(6)}</div><div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button>${n}</button>`).join('')}<i></i><button>0</button><button>⌫</button></div></div>`;
+    $('lgsPos').appendChild(c); const h = c.offsetHeight; c.remove();
+    this._lgRefKey = key; return (this._lgRefH = h);
+  },
   fitLogin(){
-    const pos = $('lgsPos'); if (!pos || !this.onLogin()) return;
+    const pos = $('lgsPos'), scr = $('scr-login'); if (!pos || !this.onLogin()) return;
+    const pn = pos.querySelector('.lgs-panel'), ref = this.lgRefH();
+    if (pn && ref) pn.style.minHeight = ref + 'px';
     pos.style.setProperty('--lgk', '1');
-    const top = pos.getBoundingClientRect().top, h = pos.offsetHeight, avail = innerHeight - top - 10;
-    pos.style.setProperty('--lgk', Math.max(.55, Math.min(1.2, avail / Math.max(h, 610))).toFixed(3));   // 단계마다 크기가 들쭉날쭉하지 않게 가장 큰 단계 기준
+    const H = window.DESIGN_H || innerHeight, h = pos.offsetHeight, m = Math.max(10, Math.round(H * .025)), gap = 12;
+    const ar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--logo-ar')) || 3.41;
+    const logoH = Math.min(innerWidth * .32, 470) / ar;
+    const k = Math.max(.5, Math.min(1.15, (H - 2 * m - logoH - gap) / h));
+    const top = Math.max(m, (H - (logoH + gap + h * k)) / 2);
+    scr.style.setProperty('--lg-top', top.toFixed(1) + 'px');
+    scr.style.setProperty('--lg-pos-top', (top + logoH + gap).toFixed(1) + 'px');
+    pos.style.setProperty('--lgk', k.toFixed(3));
   },
   /* 로그인 끝: 또잉 → 화면 전체 도트로 사라졌다가 캐릭터 고르기 화면이 도트로 나타나요 */
   leaveLogin(then){
@@ -5794,7 +5849,7 @@ Object.assign(App, {
         ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호', lg.step === 'teacher2' || !hasTeacherPin(cfg))}</div>`;
     } else if (lg.step === 'ban') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">반</span></div>
-        <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}</b><small>반</small></button>`).join('')}</div></div>`;
+        <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}반</b></button>`).join('')}</div></div>`;
     } else if (lg.step === 'no') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q">${back}<span class="plq">${lg.ban}반 번호</span></div>
         <div class="lg-nos c${(lg.ban - 1) % 6 + 1}">${Array.from({length: cfg.maxNo}, (_, i) => {
@@ -5998,9 +6053,10 @@ Object.assign(App, {
     if (!this.ensureName()) return;
     this.qsKind = this.qsKind === 'ox' ? 'ox' : 'mc'; this.qsOx = this.qsOx || 'O';
     $('qsLesson').innerHTML = LESSONS.map(L => `<option value="${L.id}">${esc(unitName(L))}</option>`).join('');
-    $('qsNote').textContent = `선생님이 채택하면 ${manwon(this.cfg.qReward || 0)}을 받아요.`;
+    $('qsNote').textContent = `문제 출제 완료 시 +${manwon(this.cfg.qReward || 0)}`;
     this.renderQsKind();
     $('qsubModal').classList.remove('hidden');
+    this.fitQs();
     this.renderMyQs();
   },
   renderQsKind(){
@@ -6008,6 +6064,14 @@ Object.assign(App, {
     for (const b of $('qsOxA').children) b.classList.toggle('on', b.dataset.a === this.qsOx);
     $('qsMc').classList.toggle('hidden', this.qsKind !== 'mc');
     $('qsOx').classList.toggle('hidden', this.qsKind !== 'ox');
+    this.fitQs();
+  },
+  /* 크롬북처럼 화면이 낮으면 문제 내기 창을 통째로 줄여서 화면 안에 다 보이게 */
+  fitQs(){
+    const box = document.querySelector('.qsub-box'); if (!box || $('qsubModal').classList.contains('hidden')) return;
+    box.style.setProperty('--qk', '1');
+    const H = window.DESIGN_H || innerHeight, k = Math.min(1, (H - 16) / box.offsetHeight, (innerWidth - 16) / box.offsetWidth);
+    box.style.setProperty('--qk', k.toFixed(3));
   },
   async sendQSub(){
     const v = id => $(id).value.trim();
@@ -6032,6 +6096,7 @@ Object.assign(App, {
     const mine = Object.values(all).filter(q => q && q.by === this.acct).sort((a, b) => b.t - a.t).slice(0, 8);
     $('qsMine').innerHTML = mine.map(q => `<div class="qs-item ${q.status}"><span>${qsText(q)}</span>
       <b>${q.status === 'ok' ? `✅ +${manwon(q.reward || 0)}` : q.status === 'no' ? '❌' : '⏳'}</b></div>`).join('');
+    this.fitQs();
   },
 
   /* ---------- 선생님 ---------- */
