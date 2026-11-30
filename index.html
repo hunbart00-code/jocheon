@@ -1666,6 +1666,14 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 .narr .narr-txt::after{content:''; position:absolute; left:-7px; top:50%; width:8px; height:8px; margin-top:-4px; background:#fff; clip-path:polygon(100% 0, 0 50%, 100% 100%)}
 .narr .narr-ko{font-size:22px; line-height:1.3; font-weight:400; white-space:nowrap}
 
+/* 게임 규칙 창: 화면이 낮아도 닫기가 늘 보이게 (목록만 안에서 스크롤) + 오른쪽 위 ✕ */
+.rulesbox{display:flex; flex-direction:column; max-height:calc(var(--vh, 1vh) * 100 - 24px); overflow:visible; position:relative; box-sizing:border-box}
+.rulesbox ul{flex:1 1 auto; min-height:0; overflow-y:auto; margin:0 0 10px}
+.rulesbox .btn{flex:none}
+.rules-x{position:absolute; top:-40px; right:-6px; width:36px; height:36px; padding:0; font:700 20px/1 sans-serif; color:#fff; background:#e5484d; border:3px solid #1b1430;
+  box-shadow:0 3px 0 rgba(0,0,0,.35); cursor:pointer; z-index:2}
+.rules-x:hover{filter:brightness(1.1)} .rules-x:active{transform:translateY(2px)}
+
 </style>
 </head>
 <body>
@@ -1853,6 +1861,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
   <!-- 규칙 (첫 화면·게임 어디서나) -->
   <div class="modal hidden" id="rulesModal"><div class="rulesbox">
       <h2>📖 게임 규칙</h2>
+      <button class="rules-x" data-close="rulesModal" title="닫기">✕</button>
       <ul>
         <li>🎲 주사위를 굴려 도시에 도착하면 <b>문제</b>! 맞히면 땅을 사요.</li>
         <li>🏗️ 땅 → <b>별장 🏡 → 빌딩 🏢 → 호텔 🏨 → 랜드마크 🏰</b>. 높을수록 통행료가 엄청 비싸져요!</li>
@@ -1862,13 +1871,12 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
         <li>🏝️ 무인도: <b>2번 쉬어요</b>. 쉬는 동안 주사위 <b>더블</b>이 나오면 바로 탈출!</li>
         <li>💸 친구 도시에 가면 <b>통행료 배틀</b>! 맞히면 반값 + 그 도시를 <b>인수</b>할 수도 있어요.</li>
         <li>🎲 <b>더블</b>(두 주사위가 같은 수)이면 한 번 더 굴려요! 단, 더블 3번 연속이면 무인도로...</li>
-        <li>⭐ 같은 과(같은 색) 도시를 다 가지면(2~3곳) <b>세트</b> — 통행료 2배!</li>
+        <li>⭐ 같은 색 도시를 다 가지면(2~3곳) <b>세트</b> — 통행료 2배!</li>
         <li>👆 판의 칸을 누르면 건물, 들인 돈, 통행료, 인수 가격을 볼 수 있어요.</li>
         <li>🎪 축제 칸: 내 도시 하나를 골라 통행료 2배!</li>
         <li>💸 돈이 마이너스가 되면 <b>"땅을 파시겠습니까?"</b> — 팔 땅을 골라요(들인 돈의 <b>65%</b>). 다 팔아도 모자라면 <b>파산</b> — 탈락!</li>
         <li>🏆 1등은 <b>현금 + 땅·건물 값</b>이 가장 많은 사람. 혼자 남으면 바로 1등!</li>
         <li>🙋 내 차례가 아니어도 문제를 맞히면 돈을 받아요!</li>
-        <li>💰 돈은 원화예요. 땅값은 제주도 집값쯤(6천만~4억 원), 처음 돈은 12억 원!</li>
       </ul>
       <button class="btn pink" id="btnRulesClose">알겠어요!</button>
     </div></div>
@@ -4023,6 +4031,7 @@ const App = {
     $('rcForm').onsubmit = e => { e.preventDefault(); this.sendChat($('rcInput').value); };
     $('lcForm').onsubmit = e => { e.preventDefault(); this.sendLobbyChat($('lcInput').value); };
     $('btnRulesClose').onclick = () => $('rulesModal').classList.add('hidden');
+    $('rulesModal').onclick = e => { if (e.target === $('rulesModal')) $('rulesModal').classList.add('hidden'); };   // 바깥을 눌러도 닫혀요
     $('btnCopyRules').onclick = () => { $('rulesText').select(); navigator.clipboard?.writeText($('rulesText').value).catch(() => {}); this.toast('규칙을 복사했어요!'); };
     $('btnFull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
     $('btnCopy').onclick = () => { const i = $('shareLink'); i.select(); navigator.clipboard?.writeText(i.value).catch(() => {}); this.toast('주소를 복사했어요!'); };
