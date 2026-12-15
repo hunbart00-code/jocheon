@@ -5689,6 +5689,8 @@ const SCHOOL_DEF = {open: true, startCapital: 1000, grant: 400, qReward: 50, sta
 const acctId = (ban, no) => `b${ban}n${no}`;
 const BAN_COLORS = ['#ff5a76', '#ff9d35', '#f5bf1f', '#3fbf6a', '#3aa9ff', '#9b7bff', '#ff7ad1', '#2fc4b8'];
 const banColor = n => BAN_COLORS[(n - 1) % BAN_COLORS.length];
+/* 메이트 통행증(12/15): 메이트 오락실에서 한 번 로그인하면 다음부터 어느 크롬북에서든 바로 들어감 */
+const MATE=(()=>{try{if(window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE&&parent.MATE_BRIDGE.who())return parent.MATE_BRIDGE;}catch(e){}return null;})();
 const pinHash = (aid, pin) => sha256(`bm-pin:${aid}:${pin}`);
 /* 선생님 PIN 6자리 → 천천히 만드는 해시 (숫자 6자리를 하나씩 대 보기 어렵게) */
 async function teacherHash(pin){
@@ -5766,6 +5768,7 @@ Object.assign(App, {
   },
   onAccounts(v){
     this.accounts = v; this.acctLoaded = true;
+    if (!this.acct && MATE && !this.teacher) { let k = null; try { k = JSON.parse(MATE.key('marble') || 'null'); } catch (e) {} if (k && k.aid && v[k.aid] && v[k.aid].pinH === k.h) this.pendingAid = k.aid; }
     if (!this.acct && this.pendingAid && v[this.pendingAid]) this.loginAs(this.pendingAid, true);
     else if (this.acct && !v[this.acct]) this.logout(true);              // 선생님이 계정을 지웠을 때
     this.renderMeChip();
@@ -5936,6 +5939,7 @@ Object.assign(App, {
         const a = this.accounts[lg.aid];
         if (!a || a.pinH !== h) { this.toast('PIN이 달라요', 1500); return shake(); }
         if (pinE && !a.pinE) db.ref(`${ROOT}/accounts/${lg.aid}/pinE`).set(pinE);
+        if (MATE) MATE.setKey('marble', JSON.stringify({aid: lg.aid, h}));
         return this.loginAs(lg.aid);
       }
       let made = false;
@@ -5948,6 +5952,7 @@ Object.assign(App, {
       });
       if (!r.committed || !r.value || r.value.pinH !== h) { this.toast('이미 있는 번호예요', 1800); lg.step = 'no'; this.pinBuf = ''; return this.renderLogin(); }
       this.accounts[lg.aid] = r.value;
+      if (MATE) MATE.setKey('marble', JSON.stringify({aid: lg.aid, h}));
       this.loginAs(lg.aid);
       if (made) this.toast(`💰 ${manwon(cfg.startCapital)}`, 2200);
     } finally { this._lgBusy = false; }
