@@ -5893,7 +5893,7 @@ Object.assign(App, {
         <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}반</b></button>`).join('')}</div></div>`;
     } else if (lg.step === 'no') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q">${back}<span class="plq">${lg.ban}반 번호</span></div>
-        <div class="lg-nos c${(lg.ban - 1) % 6 + 1}">${Array.from({length: cfg.maxNo}, (_, i) => {
+        <div class="lg-nos c${(lg.ban - 1) % 6 + 1}">${Array.from({length: Math.min(30, cfg.maxNo || 30)}, (_, i) => {
           const a = this.accounts[acctId(lg.ban, i + 1)];
           return `<button data-no="${i + 1}" class="${a ? 'has' : ''}">${i + 1}${a ? `<small>${esc(a.name)}</small>` : ''}</button>`; }).join('')}</div></div>`;
     } else if (lg.step === 'name') {
@@ -6291,7 +6291,7 @@ Object.assign(App, {
           <label><span>조천지원금</span><input id="sGrant" type="number" value="${cfg.grant}"><em>만원</em></label>
           <label><span>문제 채택 상금</span><input id="sQr" type="number" value="${cfg.qReward}"><em>만원</em></label>
           <label><span>출발 자금 고르기</span><input id="sStakes" value="${(cfg.stakes || []).join(', ')}"><em>만원</em></label>
-          <label class="t-two"><span>반 · 번호</span><input id="sBans" type="number" min="1" max="20" value="${cfg.bans}"><em>개 반</em><input id="sMaxNo" type="number" min="1" max="60" value="${cfg.maxNo}"><em>번까지</em></label>
+          <label class="t-two"><span>반 · 번호</span><input id="sBans" type="number" min="1" max="20" value="${cfg.bans}"><em>개 반</em><input id="sMaxNo" type="number" min="1" max="30" value="${cfg.maxNo}"><em>번까지</em></label>
           <button class="btn blue" id="sSave">저장</button></div>
         <div class="t-set t-pw"><label><span>선생님 PIN 바꾸기</span><input id="sPw" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="새 PIN 6자리"> <input id="sPw2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="한 번 더"></label>
           <button class="btn blue small" id="sPwSave">바꾸기</button></div>
@@ -6301,7 +6301,7 @@ Object.assign(App, {
         const n = id => Math.max(0, Math.round(Number($(id).value) || 0));
         const stakes = $('sStakes').value.split(/[,\s]+/).map(Number).filter(x => x >= 0 && x <= 100000).map(Math.round);
         db.ref(ROOT + '/config').update({startCapital: n('sCap'), grant: n('sGrant'), qReward: n('sQr'), stakes: [...new Set([0, ...stakes])].sort((a, b) => a - b),
-          bans: Math.min(20, Math.max(1, n('sBans'))), maxNo: Math.min(60, Math.max(1, n('sMaxNo')))});
+          bans: Math.min(20, Math.max(1, n('sBans'))), maxNo: Math.min(30, Math.max(1, n('sMaxNo')))});
         this.toast('저장했어요');
       };
       $('tOut').onclick = () => this.teacherLogout();
