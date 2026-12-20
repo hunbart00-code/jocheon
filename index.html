@@ -5702,6 +5702,7 @@ const BAN_COLORS = ['#ff5a76', '#ff9d35', '#f5bf1f', '#3fbf6a', '#3aa9ff', '#9b7
 const banColor = n => BAN_COLORS[(n - 1) % BAN_COLORS.length];
 /* 메이트 통행증(12/15): 메이트 오락실에서 한 번 로그인하면 다음부터 어느 크롬북에서든 바로 들어감 */
 const MATE=(()=>{try{if(window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE&&parent.MATE_BRIDGE.who())return parent.MATE_BRIDGE;}catch(e){}return null;})();
+const MATE_T=(()=>{try{const B=window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE;if(B&&B.teacher&&B.teacher())return B;}catch(e){}return null;})();   // 12/20 메이트 선생님: 선생님 로그인으로 바로, 처음 한 번 넣은 PIN은 이 컴퓨터의 메이트가 기억
 const pinHash = (aid, pin) => sha256(`bm-pin:${aid}:${pin}`);
 /* 선생님 PIN 6자리 → 천천히 만드는 해시 (숫자 6자리를 하나씩 대 보기 어렵게) */
 async function teacherHash(pin){
@@ -5774,6 +5775,10 @@ Object.assign(App, {
     this.applyClosed(); this.renderMeChip();
     if (!$('teacherModal').classList.contains('hidden')) this.renderTeacher();
     if (this.onLogin()) this.renderLogin();
+    if (MATE_T && !this.teacher && !this._mateT) {   // 메이트 선생님: 선생님 PIN 화면으로 바로 (기억한 PIN이 있으면 바로 들어감)
+      this._mateT = true; this.openLogin(); this.lg.step = 'teacher'; this.renderLogin();
+      const k = MATE_T.tKey('marble'); if (/^\d{6}$/.test(k || '') && hasTeacherPin(this.cfg)) this.teacherPin(k, () => {});
+    }
     this.maybeAskLogin();
     if (this.state && this.state.status === 'waiting') this.renderRoom(this.state);
   },
@@ -5792,7 +5797,7 @@ Object.assign(App, {
   /* ---------- 학생 로그인 ---------- */
   onLogin(){ return !$('scr-login').classList.contains('hidden'); },
   maybeAskLogin(){
-    if (this.acct || this.teacher || this.code || $('scr-home').classList.contains('hidden')) return;
+    if (this.acct || this.teacher || this.code || MATE_T || $('scr-home').classList.contains('hidden')) return;
     if ((this.pendingAid && !this.acctLoaded) || (this.teacherKey && !this.cfgLoaded)) return;   // 기억한 로그인을 확인하는 중
     this.openLogin();
   },
@@ -6156,7 +6161,7 @@ Object.assign(App, {
         this.cfg.teacherHash = h;
       } else if (h !== this.cfg.teacherHash) { this.toast('PIN이 달라요', 1500); return shake(); }
       await this.ensurePinKeys(pin, isNew);
-      this.teacherKey = h; this.schoolStore.set('bm_teacher', h);
+      this.teacherKey = h; this.schoolStore.set('bm_teacher', h); if (MATE_T) MATE_T.setTKey('marble', pin);
       this.teacher = true; document.documentElement.classList.add('is-teacher');
       if (isNew) this.toast('🔒 선생님 PIN을 정했어요', 2000);
       this.leaveLogin(() => { this.showHome(); this.openTeacher(); });
