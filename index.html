@@ -1676,6 +1676,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 
 </style>
 <script src="/grimchingu/ban/gate.js?v=2"></script>
+<script src="/grimchingu/help/tpw.js?v=1"></script>
 </head>
 <body>
 <div class="rotate-tip" id="rotateTip"><div class="rt-in"><div class="rt-phone">📱</div><b>휴대폰을 가로로 돌려 주세요</b>
@@ -5891,7 +5892,7 @@ Object.assign(App, {
         <div class="pin-pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<i></i><button data-n="0">0</button><button data-n="del">⌫</button></div>`;
     if (tch) {
       box.innerHTML = `<div class="pin-box"><div class="lg-q pin-who"><span class="plq">선생님</span></div>
-        ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호', lg.step === 'teacher2' || !hasTeacherPin(cfg))}</div>`;
+        ${pad('비밀번호', false)}</div>`;
     } else if (lg.step === 'ban') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">반</span></div>
         <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}반</b></button>`).join('')}</div></div>`;
@@ -6152,20 +6153,25 @@ Object.assign(App, {
   },
   /* 선생님 PIN: 처음이면 6자리를 두 번 눌러 정하고, 그다음부터는 그 PIN으로 들어가요 */
   async teacherPin(pin, shake){
+    // 12/20 선생님 초기 비밀번호 000000: 아직 없거나 000000이면 새 비밀번호를 정하는 창
     const lg = this.lg, isNew = !hasTeacherPin(this.cfg);
-    if (isNew && lg.step === 'teacher') { lg.pin1 = pin; lg.step = 'teacher2'; this.pinBuf = ''; return this.renderLogin(); }
-    if (lg.step === 'teacher2' && pin !== lg.pin1) { this.toast('PIN이 달라요', 1500); lg.step = 'teacher'; lg.pin1 = ''; return shake(); }
+    if (isNew && pin !== TPW.INIT) { this.toast('PIN이 달라요', 1500); return shake(); }
     this.renderLogin();
     this._lgBusy = true;
     try {
-      const h = await teacherHash(pin);
+      let use = pin, h = await teacherHash(pin);
       if (isNew) {
+        use = await TPW.ask(); h = await teacherHash(use);
         const r = await this.netDB.ref(ROOT + '/config/teacherHash').transaction(c => hasTeacherPin({teacherHash: c}) ? undefined : h);
         if (!r.committed || r.value !== h) { this.toast('이미 선생님 PIN이 있어요', 1800); lg.step = 'teacher'; lg.pin1 = ''; this.cfg.teacherHash = r.value || this.cfg.teacherHash; return shake(); }
         this.cfg.teacherHash = h;
+        await this.ensurePinKeys(use, true);
       } else if (h !== this.cfg.teacherHash) { this.toast('PIN이 달라요', 1500); return shake(); }
-      await this.ensurePinKeys(pin, isNew);
-      this.teacherKey = h; this.schoolStore.set('bm_teacher', h); if (MATE_T) MATE_T.setTKey('marble', pin);
+      else {
+        await this.ensurePinKeys(pin, false);
+        if (pin === TPW.INIT) { use = await TPW.ask(); this.cfg.pinKeys = this.cfg.pinKeys || (await this.netDB.ref(ROOT + '/config/pinKeys').once()); await this.changeTeacherPw(use, use); h = await teacherHash(use); this.cfg.teacherHash = h; }
+      }
+      this.teacherKey = h; this.schoolStore.set('bm_teacher', h); if (MATE_T) MATE_T.setTKey('marble', use);
       this.teacher = true; document.documentElement.classList.add('is-teacher');
       if (isNew) this.toast('🔒 선생님 PIN을 정했어요', 2000);
       this.leaveLogin(() => { this.showHome(); this.openTeacher(); });
