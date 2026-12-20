@@ -3310,7 +3310,7 @@ class Engine {
     S.stakeDue = (S.settings.stake || 0) > 0; S.stakeTaken = false; S.settled = false; S.payouts = null; S.paid = null; S.pot = 0;
     S.owners = {}; S.fund = 0; S.turn = 0; S.round = 1; S.seenTalk = []; S.seenQuiz = []; S.dbl = null;
     S.deck = shuffle(GOLDEN_KEYS.map((_, i) => i)); S.deckPos = 0;
-    for (const p of S.players) Object.assign(p, {cash: RULES.startCash, pos: 0, items: {shield:0, lucky:0, escape:0}, island: 0, laps: 0, correct: 0, answered: 0, out: false, outAt: 0, rescued: false});
+    for (const p of S.players) Object.assign(p, {cash: p.tch ? RULES.startCash * 100 : RULES.startCash, pos: 0, items: {shield:0, lucky:0, escape:0}, island: 0, laps: 0, correct: 0, answered: 0, out: false, outAt: 0, rescued: false});   // tch: 선생님 테스트는 돈 넉넉
     S.outSeq = 0;
     this.fx('start', '게임 시작!', '');
     this.beginTurn(true);
@@ -4011,6 +4011,7 @@ const App = {
     $('btnPractice').onclick = e => {
       const b = e.target.closest('button[data-bots]');
       if (b) { e.stopPropagation(); this.startPractice(Number(b.dataset.bots)); return; }
+      if (this.teacher && !this.acct) { $('practicePick').classList.toggle('hidden'); return; }   // 12/20 선생님 테스트
       if (this.ensureName()) $('practicePick').classList.toggle('hidden');
     };
     $('btnRejoin').onclick = () => { const l = this.lastRoom(); if (l) this.joinRoom(l.code); };
@@ -4216,8 +4217,10 @@ const App = {
     this.mode_ = 'practice';
     this.db = new LocalDB('memory');
     const now = this.db.now();
-    const S = newRoomState('연습', this.me, now);
+    const T = this.teacher && !this.acct;   // 12/20 선생님 테스트: 돈 넉넉, 이 기기 안에서만
+    const S = newRoomState('연습', T ? Object.assign({}, this.me, {name: '선생님'}) : this.me, now);
     S.settings.minutes = 15;
+    if (T) S.players[0].tch = 1;
     this.db.ref(`${ROOT}/rooms/연습/state`).set(S);
     this.enterRoom('연습', true);
     for (let i = 0; i < nBots; i++) this.intent({type:'addBot'});
@@ -5437,6 +5440,7 @@ const App = {
   myStatus: null,
   updatePresence(patch){
     const db = this.netDB; if (!db || !this.me) return;
+    if (this.teacher && !this.acct) return;   // 선생님(학생 계정 없이)은 친구 목록에 안 뜸
     this.myStatus = Object.assign({room: '', st: 'lobby'}, this.myStatus || {}, patch || {});
     db.ref(`${ROOT}/users/${this.me.id}`).set({name: this.me.name || '', av: this.me.avatar, code: this.friendCode(this.me.id),
       on: 1, seen: db.now(), room: this.myStatus.room || '', st: this.myStatus.st || 'lobby'});
