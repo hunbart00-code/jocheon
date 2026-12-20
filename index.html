@@ -71,6 +71,7 @@ const FIREBASE_CONFIG = {
 };
 /* 데이터 이름: 같은 Firebase를 다른 반·다른 과목이 함께 쓸 때 이름만 다르게 하면 학생·문제·선생님 PIN이 따로따로예요 (영문·숫자) */
 const DATA_ROOT = 'bm';
+const CHAT_TTL = 3 * 3600e3;   // 12/20 모든 대화 기록은 3시간 뒤 지움
 </script>
 <style>
 @font-face{font-family:'Galmuri11'; src:url('Galmuri11.woff2') format('woff2'); font-weight:400; font-display:swap}
@@ -5525,6 +5526,7 @@ const App = {
     for (const id of ['friendBadge', 'friendBadge2', 'friendBadge3']) { const b = $(id); if (b) { b.textContent = n; b.classList.toggle('hidden', !n); } }
   },
   onInbox(v){
+    for (const [f, m] of Object.entries(v)) if (m && this.netDB.now() - (m.t || 0) > CHAT_TTL) { delete v[f]; this.netDB.ref(`${ROOT}/inbox/${this.me.id}/${f}`).remove(); }   // 12/20 3시간 지난 쪽지 알림 지움
     const first = this.inboxLoaded !== true; this.inboxLoaded = true;
     const old = this.inbox || {}; this.inbox = v;
     if (!first) for (const [f, m] of Object.entries(v)) {
@@ -5545,6 +5547,7 @@ const App = {
     const key = this.pairKey(this.me.id, f);
     this.dmUnsub = this.netDB.ref(`${ROOT}/dm/${key}`).onChildAdded((k, m) => {
       if (!m) return;
+      if (this.netDB.now() - (m.t || 0) > CHAT_TTL) { this.netDB.ref(`${ROOT}/dm/${key}/${k}`).remove(); return; }   // 12/20 대화는 3시간 뒤 지움
       const mine = m.f === this.me.id, d = document.createElement('div'); d.className = 'dm-msg' + (mine ? ' mine' : '');
       d.innerHTML = `<span>${esc(this.cleanChat(m.x))}</span>`;
       $('dmLog').appendChild(d); while ($('dmLog').children.length > 60) $('dmLog').firstChild.remove();
@@ -5590,6 +5593,7 @@ const App = {
   },
   onChat(k, m){
     if (!m || this.chatSeen[k]) return; this.chatSeen[k] = 1;
+    if (this.db.now() - (m.t || 0) > CHAT_TTL) { this.db.ref(`${ROOT}/rooms/${this.code}/chat/${k}`).remove(); return; }   // 12/20 3시간 지난 말은 지움
     const pl = (this.state && this.state.players.find(x => x.id === m.pid)) || {name: m.name || '?', color: '#555'};
     const text = this.cleanChat(m.text);
     this.chatLine(pl, text, m.pid !== this.me.id);
@@ -5617,12 +5621,12 @@ const App = {
     db.ref(ROOT + '/lobbychat').push({pid: this.me.id, name: this.me.name, av: this.me.avatar, text: t, t: db.now()});
     if (Math.random() < .2) db.ref(ROOT + '/lobbychat').once().then(v => {   // 오래된 말은 가끔 정리
       const ks = Object.keys(v || {}).sort(), now = db.now();
-      ks.forEach((k, i) => { if (i < ks.length - 40 || now - ((v[k] || {}).t || 0) > 3 * 3600e3) db.ref(`${ROOT}/lobbychat/${k}`).remove(); });
+      ks.forEach((k, i) => { if (i < ks.length - 40 || now - ((v[k] || {}).t || 0) > CHAT_TTL) db.ref(`${ROOT}/lobbychat/${k}`).remove(); });
     });
   },
   onLobbyChat(k, m){
     if (!m || this.lcSeen[k]) return; this.lcSeen[k] = 1;
-    if (this.netDB.now() - (m.t || 0) > 3 * 3600e3) return;
+    if (this.netDB.now() - (m.t || 0) > CHAT_TTL) { this.netDB.ref(`${ROOT}/lobbychat/${k}`).remove(); return; }   // 12/20 3시간 지난 말은 지움
     const log = $('lcLog'); if (!log) return;
     const hue = [...String(m.pid || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
     const d = document.createElement('div'); d.className = 'cline';
