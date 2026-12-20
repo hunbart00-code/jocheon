@@ -1675,6 +1675,7 @@ html.has-kwin .art .qin::-webkit-scrollbar{display:none}
 .rules-x:hover{filter:brightness(1.1)} .rules-x:active{transform:translateY(2px)}
 
 </style>
+<script src="/grimchingu/ban/gate.js?v=1"></script>
 </head>
 <body>
 <div class="rotate-tip" id="rotateTip"><div class="rt-in"><div class="rt-phone">📱</div><b>휴대폰을 가로로 돌려 주세요</b>
@@ -2903,31 +2904,15 @@ function checkAnswer(q, choice){
 
 /* 저장소가 막혀 있어도 앱이 멈추지 않게 */
 // 데이터 이름이 다르면(다른 반·과목) 같은 주소에서 열어도 로그인 기억이 섞이지 않게 이름을 앞에 붙여요
-/* 반 나누기 (12/20) — 주소 ?ban=학교-학년-반 (예: ?ban=한동초-4-1)
-   · 학교마다 서버 칸이 하나(같은 학교 반끼리는 반 번호로 함께), 우리 학교(조천초)는 예전 데이터 그대로
-   · 주소에 반이 있으면 이 기기에 기억(같은 주소의 게임끼리 함께 씀), 없으면 기억한 반, 그것도 없으면 조천초
-   · ?ban=조천초-5-2 로 열면 기억을 지우고 조천초로 돌아옴 · MATE 안에서 열리면 늘 조천초
-   · &t=1 : 선생님 주소(그 학교·반에 선생님이 아직 없으면 처음 들어온 사람이 선생님) */
+/* 학교 코드 (12/20) — 게임을 열 때 '학교 코드' 창(/grimchingu/ban/gate.js)에서 정한 학교 칸만 씀
+   · 조천초 코드이거나 MATE 안이면 예전 데이터 그대로(home)
+   · 다른 학교는 코드 목록의 칸 이름(c + 16진수 8자리) 아래에 따로 저장 */
 const BAN = (() => {
-  const HOME = '조천초', LS = 'ban.v1';
-  const school = s => { s = String(s || '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); s = s.replace(/(초등학교|초교|초등|초)$/, ''); return s ? s.slice(0, 9) + '초' : ''; };
-  const parse = v => {
-    if (!v) return null; const p = String(v).split(/[-_]/); if (p.length < 3) return null;
-    const c = +p.pop(), g = +p.pop(), s = school(p.join(''));
-    if (!s || !(g >= 1 && g <= 6) || !(c >= 1 && c <= 30) || c % 1 || g % 1) return null;
-    return { s, g, c, cls: s + '_' + g + '_' + c };
-  };
   let inMate = false; try { inMate = window.parent !== window && !!parent.MATE_BRIDGE; } catch (e) { }
-  let cur = null, q = null, t = false;
-  try { const sp = new URLSearchParams(location.search); q = sp.get('ban'); t = sp.get('t') === '1'; } catch (e) { }
-  try {
-    const u = parse(q);
-    if (u) { if (u.s === HOME) localStorage.removeItem(LS); else localStorage.setItem(LS, u.cls); cur = u; }
-    else cur = parse(localStorage.getItem(LS));
-  } catch (e) { }
-  if (inMate || (cur && cur.s === HOME)) cur = null;
-  return cur ? { home: false, key: cur.s, cls: cur.cls, s: cur.s, g: cur.g, c: cur.c, name: `${cur.s} ${cur.g}학년 ${cur.c}반`, t }
-    : { home: true, key: HOME, cls: '조천초_5_2', s: HOME, g: 5, c: 2, name: '', t: false };
+  let s = null; try { s = JSON.parse(localStorage.getItem('ban.v2') || 'null'); } catch (e) { }
+  if (inMate || !s || !/^c[0-9a-f]{8}$/.test(s.k || '')) return { home: true, key: '조천초', cls: '조천초_5_2', s: '조천초', name: '', t: false };
+  const n = String(s.n || '').slice(0, 20);
+  return { home: false, key: s.k, cls: s.k, s: n, name: n, t: false };
 })();
 const STORE_PFX = !BAN.home ? 'x_' + BAN.key + ':' : (typeof DATA_ROOT !== 'undefined' && DATA_ROOT !== 'bm' && /^[a-z0-9_-]{1,20}$/i.test(DATA_ROOT)) ? DATA_ROOT + ':' : '';
 const mkStore = kind => ({
@@ -5900,7 +5885,7 @@ Object.assign(App, {
         ${pad(lg.step === 'teacher2' ? '한 번 더' : hasTeacherPin(cfg) ? '비밀번호' : '새 비밀번호', lg.step === 'teacher2' || !hasTeacherPin(cfg))}</div>`;
     } else if (lg.step === 'ban') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q"><span class="plq">반</span></div>
-        <div class="lg-bans n${BAN.home ? Math.min(cfg.bans, 8) : 1}">${(BAN.home ? Array.from({length: cfg.bans}, (_, i) => i + 1) : [BAN.c]).map(b => `<button data-ban="${b}" class="c${(b - 1) % 6 + 1}" style="--bc:${banColor(b)}"><b>${b}반</b></button>`).join('')}</div></div>`;
+        <div class="lg-bans n${Math.min(cfg.bans, 8)}">${Array.from({length: cfg.bans}, (_, i) => `<button data-ban="${i + 1}" class="c${i % 6 + 1}" style="--bc:${banColor(i + 1)}"><b>${i + 1}반</b></button>`).join('')}</div></div>`;
     } else if (lg.step === 'no') {
       box.innerHTML = `<div class="lg-step"><div class="lg-q">${back}<span class="plq">${lg.ban}반 번호</span></div>
         <div class="lg-nos c${(lg.ban - 1) % 6 + 1}">${Array.from({length: cfg.maxNo}, (_, i) => {
