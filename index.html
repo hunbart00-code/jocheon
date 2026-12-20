@@ -6170,7 +6170,7 @@ Object.assign(App, {
       } else if (h !== this.cfg.teacherHash) { this.toast('PIN이 달라요', 1500); return shake(); }
       else {
         await this.ensurePinKeys(pin, false);
-        if (pin === TPW.INIT) { use = await TPW.ask(); this.cfg.pinKeys = this.cfg.pinKeys || (await this.netDB.ref(ROOT + '/config/pinKeys').once()); await this.changeTeacherPw(use, use); h = await teacherHash(use); this.cfg.teacherHash = h; }
+        if (pin === TPW.INIT && (use = await TPW.ask()) !== pin) { this.cfg.pinKeys = this.cfg.pinKeys || (await this.netDB.ref(ROOT + '/config/pinKeys').once()); await this.changeTeacherPw(use, use); h = await teacherHash(use); this.cfg.teacherHash = h; }
       }
       this.teacherKey = h; this.schoolStore.set('bm_teacher', h); if (MATE_T) MATE_T.setTKey('marble', use);
       this.teacher = true; document.documentElement.classList.add('is-teacher');
