@@ -2174,6 +2174,143 @@ const MORE = {
 };
 for (const L of LESSONS) { const m = MORE[L.id]; if (m) { L.words.push(...m.words); L.talk.push(...m.talk); } }
 
+/* ===== 12/23 교과서 1~12단원 전부 (천재 함순애) =====
+   도시 묶음 10개에 12단원을 나눠 담음: L5 = 5·10과, L8 = 11과, L9 = 12과, L10 = 8·9과(길 찾기는 교과서에 없어서 바꿈) */
+const BOOK = {
+  L1: {words:[
+      {en:"Canada", ko:"캐나다", e:"🇨🇦"},
+      {en:"Korea", ko:"한국", e:"🇰🇷"},
+      {en:"India", ko:"인도", e:"🇮🇳"},
+      {en:"France", ko:"프랑스", e:"🇫🇷"},
+      {en:"Vietnam", ko:"베트남", e:"🇻🇳"},
+      {en:"the U.S.", ko:"미국", e:"🇺🇸"} ],
+    talk:[
+      {q:"Where are you from?", qk:"너는 어디에서 왔니?", a:"I'm from France.", ak:"나는 프랑스에서 왔어.", blank:"France", d:["Canada","India","Korea"], h:"🇫🇷"},
+      {q:"This is my cousin, Peter.", qk:"이 사람은 내 사촌 Peter야.", a:"Nice to meet you, Peter.", ak:"만나서 반가워, Peter.", blank:"meet", d:["meat","make","milk"], h:"🤝"} ]},
+  L2: {words:[
+      {en:"albums", ko:"앨범들", e:"📔"},
+      {en:"buttons", ko:"단추들", e:"🔘"},
+      {en:"forks", ko:"포크들", e:"🍴"},
+      {en:"scissors", ko:"가위", e:"✂️"},
+      {en:"maps", ko:"지도들", e:"🗺️"},
+      {en:"spoons", ko:"숟가락들", e:"🥄"} ],
+    talk:[
+      {q:"What are those?", qk:"저것들은 무엇이니?", a:"They're maps.", ak:"그것들은 지도야.", blank:"maps", d:["forks","spoons","buttons"], h:"🗺️"},
+      {q:"What do you collect?", qk:"너는 무엇을 모으니?", a:"I collect dolls.", ak:"나는 인형을 모아.", blank:"collect", d:["eat","drink","sing"], h:"🪆"} ]},
+  L3: {words:[
+      {en:"take pictures", ko:"사진을 찍다", e:"📷"},
+      {en:"borrow a pen", ko:"펜을 빌리다", e:"🖊️"},
+      {en:"bring animals", ko:"동물을 데려오다", e:"🐕"},
+      {en:"ride a bike", ko:"자전거를 타다", e:"🚲"},
+      {en:"eat here", ko:"여기서 먹다", e:"🍔"},
+      {en:"sit here", ko:"여기에 앉다", e:"🪑"} ],
+    talk:[
+      {q:"Can I ride a bike here?", qk:"여기서 자전거를 타도 되나요?", a:"No, you can't.", ak:"아니요, 안 돼요.", blank:"can't", d:["don't","isn't","aren't"], h:"🚳"},
+      {q:"Can I bring my dog?", qk:"내 개를 데려와도 되나요?", a:"Yes, you can.", ak:"네, 돼요.", blank:"can", d:["do","are","am"], h:"🐕"},
+      {q:"Thank you.", qk:"고마워.", a:"No problem.", ak:"천만에.", blank:"No", d:["Yes","Not","Can"], h:"😊"} ]},
+  L4: {words:[
+      {en:"pencil case", ko:"필통", e:"✏️"},
+      {en:"bottle", ko:"물병", e:"🧴"},
+      {en:"textbook", ko:"교과서", e:"📘"},
+      {en:"top", ko:"팽이", e:"🌀"},
+      {en:"phone", ko:"전화기", e:"📱"} ],
+    talk:[
+      {q:"Whose bottle is that?", qk:"저것은 누구의 물병이니?", a:"It's Jasmine's.", ak:"그것은 Jasmine의 것이야.", blank:"Jasmine's", d:["Jasmine","Jasmines","Jasmine is"], h:"🧴"},
+      {q:"Whose phone is this?", qk:"이것은 누구의 전화기니?", a:"It's mine.", ak:"그건 내 거야.", blank:"mine", d:["my","me","I"], h:"📱"} ]},
+  L5: {words:[
+      {en:"go shopping", ko:"쇼핑하러 가다", e:"🛍️"},
+      {en:"go to the movies", ko:"영화 보러 가다", e:"🎬"},
+      {en:"play a board game", ko:"보드게임을 하다", e:"🎲"},
+      {en:"do homework", ko:"숙제를 하다", e:"📝"},
+      {en:"read comic books", ko:"만화책을 읽다", e:"📖"},
+      {en:"go swimming", ko:"수영하러 가다", e:"🏊"},
+      {en:"get up", ko:"일어나다", e:"⏰"},
+      {en:"go to bed", ko:"잠자리에 들다", e:"🛏️"},
+      {en:"eat breakfast", ko:"아침을 먹다", e:"🍳"},
+      {en:"come home", ko:"집에 오다", e:"🏠"},
+      {en:"study English", ko:"영어를 공부하다", e:"🔤"},
+      {en:"go to school", ko:"학교에 가다", e:"🏫"} ],
+    talk:[
+      {q:"Let's go shopping.", qk:"쇼핑하러 가자.", a:"I'm in!", ak:"나도 할래!", blank:"in", d:["on","at","up"], h:"🛍️"},
+      {q:"Let's play a board game.", qk:"보드게임을 하자.", a:"Sorry, but I'm busy.", ak:"미안하지만 나는 바빠.", blank:"busy", d:["happy","tall","sunny"], h:"🎲"},
+      {q:"How about at 3?", qk:"3시 어때?", a:"Sounds good.", ak:"좋아.", blank:"good", d:["bad","cold","long"], h:"🕒"},
+      {q:"What time do you get up?", qk:"너는 몇 시에 일어나니?", a:"I get up at 7.", ak:"나는 7시에 일어나.", blank:"up", d:["on","in","to"], h:"⏰"},
+      {q:"What time do you go to bed?", qk:"너는 몇 시에 잠자리에 드니?", a:"I go to bed at 10.", ak:"나는 10시에 잠자리에 들어.", blank:"bed", d:["school","bank","zoo"], h:"🛏️"},
+      {q:"What time do you go to school?", qk:"너는 몇 시에 학교에 가니?", a:"I go to school at 8:30.", ak:"나는 8시 30분에 학교에 가.", blank:"school", d:["bed","bank","zoo"], h:"🏫"} ]},
+  L6: {words:[
+      {en:"join a science camp", ko:"과학 캠프에 참가하다", e:"🔬"},
+      {en:"learn taekwondo", ko:"태권도를 배우다", e:"🥋"},
+      {en:"grow tomatoes", ko:"토마토를 기르다", e:"🍅"},
+      {en:"visit my grandpa", ko:"할아버지 댁을 방문하다", e:"👴"},
+      {en:"go to the beach", ko:"해변에 가다", e:"🏖️"},
+      {en:"read many books", ko:"책을 많이 읽다", e:"📚"} ],
+    talk:[
+      {q:"What will you do this summer?", qk:"이번 여름에 무엇을 할 거니?", a:"I'll grow tomatoes.", ak:"나는 토마토를 기를 거야.", blank:"grow", d:["eat","buy","wash"], h:"🍅"},
+      {q:"Have a good time.", qk:"즐거운 시간 보내.", a:"Thanks. You, too.", ak:"고마워. 너도.", blank:"You", d:["He","It","She"], h:"👋"},
+      {q:"I will join a science camp.", qk:"나는 과학 캠프에 갈 거야.", a:"It will be fun.", ak:"재미있을 거야.", blank:"fun", d:["sad","cold","late"], h:"🔬"} ]},
+  L7: {words:[
+      {en:"picked watermelons", ko:"수박을 땄다", e:"🍉"},
+      {en:"swam in the sea", ko:"바다에서 수영했다", e:"🌊"},
+      {en:"made chocolate cookies", ko:"초콜릿 쿠키를 만들었다", e:"🍪"},
+      {en:"visited my grandma", ko:"할머니 댁을 방문했다", e:"👵"},
+      {en:"went to a festival", ko:"축제에 갔다", e:"🎪"},
+      {en:"played basketball", ko:"농구를 했다", e:"🏀"} ],
+    talk:[
+      {q:"What did you do yesterday?", qk:"어제 무엇을 했니?", a:"I went to a watermelon festival.", ak:"나는 수박 축제에 갔어.", blank:"went", d:["go","goes","going"], h:"🍉"},
+      {q:"How was your weekend?", qk:"주말 어땠니?", a:"It was great.", ak:"정말 좋았어.", blank:"was", d:["is","are","will"], h:"😄"},
+      {q:"How was the festival?", qk:"축제는 어땠니?", a:"We had a great time.", ak:"우리는 즐거운 시간을 보냈어.", blank:"had", d:["have","has","having"], h:"🎪"} ]},
+  L8: {words:[
+      {en:"science", ko:"과학", e:"🔬"},
+      {en:"art", ko:"미술", e:"🎨"},
+      {en:"math", ko:"수학", e:"➗"},
+      {en:"music", ko:"음악", e:"🎵"},
+      {en:"P.E.", ko:"체육", e:"🤸"},
+      {en:"English", ko:"영어", e:"🔤"},
+      {en:"subject", ko:"과목", e:"📚"},
+      {en:"favorite", ko:"가장 좋아하는", e:"💖"} ],
+    talk:[
+      {q:"What's your favorite subject?", qk:"네가 가장 좋아하는 과목은 뭐니?", a:"My favorite subject is math.", ak:"내가 가장 좋아하는 과목은 수학이야.", blank:"math", d:["music","art","science"], h:"➗"},
+      {q:"I'm good at drawing pictures.", qk:"나는 그림을 잘 그려.", a:"Really? That is great!", ak:"정말? 대단하다!", blank:"great", d:["grape","green","gray"], h:"🎨"} ]},
+  L9: {words:[
+      {en:"scientist", ko:"과학자", e:"🧪"},
+      {en:"actor", ko:"배우", e:"🎭"},
+      {en:"pianist", ko:"피아니스트", e:"🎹"},
+      {en:"animal trainer", ko:"동물 조련사", e:"🐬"},
+      {en:"travel writer", ko:"여행 작가", e:"✈️"},
+      {en:"soccer player", ko:"축구 선수", e:"⚽"},
+      {en:"designer", ko:"디자이너", e:"🎨"} ],
+    talk:[
+      {q:"What do you want to be?", qk:"너는 무엇이 되고 싶니?", a:"I want to be a soccer player.", ak:"나는 축구 선수가 되고 싶어.", blank:"player", d:["teacher","singer","writer"], h:"⚽"},
+      {q:"Do you like playing the piano?", qk:"피아노 치는 것을 좋아하니?", a:"Yes. I want to be a pianist.", ak:"응. 나는 피아니스트가 되고 싶어.", blank:"pianist", d:["actor","pilot","cook"], h:"🎹"} ]},
+  L10: {words:[
+      {en:"carrot cake", ko:"당근 케이크", e:"🥕"},
+      {en:"beef steak", ko:"소고기 스테이크", e:"🥩"},
+      {en:"fruit salad", ko:"과일 샐러드", e:"🥗"},
+      {en:"tomato spaghetti", ko:"토마토 스파게티", e:"🍝"},
+      {en:"cheese pizza", ko:"치즈 피자", e:"🍕"},
+      {en:"orange juice", ko:"오렌지 주스", e:"🧃"},
+      {en:"tasty", ko:"맛있는", e:"😋"},
+      {en:"glasses", ko:"안경", e:"👓"},
+      {en:"gloves", ko:"장갑", e:"🧤"},
+      {en:"socks", ko:"양말", e:"🧦"},
+      {en:"pants", ko:"바지", e:"👖"},
+      {en:"shoes", ko:"신발", e:"👟"},
+      {en:"try on", ko:"입어 보다", e:"👕"} ],
+    talk:[
+      {q:"What would you like?", qk:"무엇을 드시겠어요?", a:"I'd like a cheese pizza.", ak:"치즈 피자 주세요.", blank:"cheese", d:["carrot","orange","fruit"], h:"🍕"},
+      {q:"Do you want some more?", qk:"더 먹을래?", a:"No, thanks.", ak:"아니, 괜찮아.", blank:"thanks", d:["please","sorry","hello"], h:"🙅"},
+      {q:"Would you like some juice?", qk:"주스 드실래요?", a:"Yes, please.", ak:"네, 주세요.", blank:"please", d:["sorry","bye","hello"], h:"🧃"},
+      {q:"Try this carrot cake.", qk:"이 당근 케이크 먹어 봐.", a:"Thanks. It is tasty!", ak:"고마워. 맛있다!", blank:"tasty", d:["busy","cold","tall"], h:"🍰"},
+      {q:"How much are the socks?", qk:"양말은 얼마예요?", a:"They are ten thousand won.", ak:"만 원이에요.", blank:"thousand", d:["Thursday","thirsty","thank"], h:"🧦"},
+      {q:"What color do you want?", qk:"어떤 색을 원하니?", a:"I want black, please.", ak:"검은색으로 주세요.", blank:"black", d:["blue","brown","white"], h:"🖤"},
+      {q:"Try these pants on.", qk:"이 바지를 입어 보세요.", a:"They are too big for me.", ak:"나에게 너무 커요.", blank:"big", d:["small","new","old"], h:"👖"},
+      {q:"How much are the gloves?", qk:"장갑은 얼마예요?", a:"They are twenty thousand won.", ak:"이만 원이에요.", blank:"twenty", d:["ten","thirty","forty"], h:"🧤"} ]},
+};
+{ const NM = {L5:["Let's Go Shopping", '쇼핑하러 가자'], L7:['I Went to a Watermelon Festival', '수박 축제에 갔어'], L8:['My Favorite Subject Is Math', '가장 좋아하는 과목은 수학이야'], L10:['What Would You Like?', '무엇을 드시겠어요?']};
+  for (const L of LESSONS) { const b = BOOK[L.id]; if (!b) continue; if (L.id === 'L10') { L.words.length = 0; L.talk.length = 0; }
+    const w0 = new Set(L.words.map(x => x.en.toLowerCase())), k0 = new Set(L.words.map(x => x.ko)); L.words.push(...b.words.filter(x => !w0.has(x.en.toLowerCase()) && !k0.has(x.ko)));
+    const t0 = new Set(L.talk.map(x => x.q + x.a)); L.talk.push(...b.talk.filter(x => !t0.has(x.q + x.a))); if (NM[L.id]) { L.title = NM[L.id][0]; L.ko = NM[L.id][1]; } } }
+
 /* 도시 28곳: 단원 순서대로 보드를 한 바퀴. 뒤로 갈수록 비싸요.
    1과·8과는 2곳, 나머지 단원은 3곳이 한 세트(같은 색) */
 const CITIES = [
@@ -5265,6 +5402,8 @@ const App = {
       return `<div class="w ${a || reveal ? 'done' : ''}" style="--c:${p.color}" title="${esc(p.name)}">${PX.kid(p.avatar, 2)}${mark}${rw}</div>`;
     }).join('') + `</div>`;
   },
+  /* 긴 낱말이 잘리지 않게 글자를 줄임 */
+  fitQ(box){ for (const e of box.querySelectorAll('.qword')) { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 1 && f > 16) { f -= 1; e.style.fontSize = f + 'px'; } } },
   qBody(q, my, reveal){
     const pose = reveal ? (my ? (my.ok ? 'joy' : 'sad') : 'worry') : 'think';
     const lion = `<div class="qlion">${PX.lion(pose, 104)}</div>`;
@@ -5320,6 +5459,7 @@ const App = {
     const total = ph.until - ph.startAt, left = Math.max(0, ph.until - this.db.now());
     box.innerHTML = this.qHead(S, ph) + `<div class="qin"><div class="tbar"><i id="tbar"></i></div>` + this.qBody(q, my, false) +
       `<div class="qfoot">${this.whoRow(S, ph, false)}<div class="qmsg">${my ? '친구들을 기다리는 중...' : ''}</div></div></div>`;
+    this.fitQ(box);
     const bar = $('tbar'), f0 = Math.min(1, left / total);
     bar.style.transform = `scaleX(${f0})`;
     bar.animate([{transform: `scaleX(${f0})`}, {transform: 'scaleX(0)'}], {duration: left, fill: 'forwards', easing: 'linear'});
@@ -5361,6 +5501,7 @@ const App = {
     box.innerHTML = this.qHead(S, ph) + `<div class="qin">` + verdict + this.qBody(q, my, true) +
       `<div class="full"><div class="fe">${esc(q.full.en)} ${fe}</div><div class="fk">${esc(q.full.ko)}</div></div>` +
       `<div class="qfoot">${this.whoRow(S, ph, true)}${q.audio || (q.full && q.full.q) ? '<button class="say-btn" data-say="1" title="다시 듣기">🔊</button>' : ''}</div></div>`;
+    this.fitQ(box);
     for (const b of box.querySelectorAll('[data-say]')) b.onclick = () => Sound.speak(q.full.q ? q.full.q + ' ... ' + q.full.a : q.full.en, {kind:'q', priority:true});
     Sound.sfx(my && my.ok ? 'correct' : 'wrong');
   },
